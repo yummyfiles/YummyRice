@@ -1,161 +1,62 @@
-# HYPRSETUPS // RICE COLLECTION
+# HYPRSETUPS // Unified Hyprland Theme System
 
-my collection of Hyprland rices.
+A single Hyprland desktop setup with one theme selector and six visual identities.
 
-No giant rice framework. No theme compiler. No database. No 500-file config system.
+**HYPRSETUPS is moving from a collection of separate rice folders to one shared desktop configuration.** The goal is to install the setup once, then switch themes without maintaining six copies of the same application configuration.
 
-Just actual dotfiles, wallpapers, scripts, and a few keybinds to switch between setups.
+## Themes
 
-## // THE COLLECTION
+| Theme | Identity |
+|---|---|
+| Catppuccin | Catppuccin Mocha-inspired, soft surfaces and muted accents |
+| Hyprland Plus | Dark slate with cyan accents |
+| Matrix | Near-black surfaces and Matrix green |
+| Monochrome | High-contrast black and white |
+| RedBlack | Black, white, and red |
+| Spider-Man | Dark navy with red and blue accents |
 
-![Hyprland+](assets/hyprland-plus.svg)
+## How the unified setup is intended to work
 
-![Catppuccin](assets/catppuccin.svg)
+- One shared desktop configuration.
+- One theme selector, opened with `Super + T`.
+- A palette definition for each theme.
+- Generated application configuration derived from the selected palette.
+- Theme-specific wallpapers and assets.
+- Optional integrations for applications that support their own theming mechanisms.
 
-![RedBlack](assets/redblack.svg)
+The theme engine is designed to cover Hyprland, Waybar, Rofi, Kitty, Mako, Hyprpaper, Hyprlock, GTK, Qt, xsettingsd, btop, cava, Firefox, VS Code, and Spotify/Spicetify where installed and supported.
 
-![Matrix](assets/matrix.svg)
+Some application changes apply immediately; others take effect the next time the application starts. Unsupported applications are documented rather than force-themed.
 
-![Spider-Man](assets/spiderman.svg)
+## Repository status
 
-![Monochrome](assets/monochrome.svg)
+This branch is the public-repository migration foundation. The current `main` branch still contains the older rice-collection layout. The complete working theme engine currently lives in the author's local Arch Linux configuration and must be migrated into this repository before the installer can be considered ready.
 
-| Rice | Style |
-| ------ | ----- |
-| **Hyprland+** | polished Hyprland · cyan/blue · modern · futuristic |
-| **Catppuccin** | Catppuccin Mocha · matte · minimal · invisible chrome |
-| **RedBlack** | pure black · pure red · terminal · high contrast |
-| **Matrix** | Matrix green · terminal · digital · hacker |
-| **Spider-Man** | cinematic · dark · rain · red/white accents |
-| **Monochrome** | black/white/gray · experimental · typography-heavy |
+See:
+- [Architecture](docs/architecture.md)
+- [Local migration checklist](docs/local-migration.md)
+- [Theme and palette format](themes/README.md)
+- [Wallpaper collections](wallpapers/README.md)
 
-Each rice is its own setup. They can have completely different layouts, widgets, bars, launchers, wallpapers, and app configs.
+## Safety and compatibility
 
-That's kinda the whole point.
+The project targets Arch Linux with Hyprland. Application integrations are optional and should be skipped gracefully when their applications are not installed.
 
-## // FILES + FOLDERS
+The installer must back up existing configuration before changing it. It must never remove unrelated user data, personal projects, or existing application settings without explicit consent.
 
-The repo is intentionally simple.
+## Development
 
-```text
-hyprsetups/
-├── Hyprland-Plus/
-│   ├── hypr/
-│   ├── waybar/
-│   ├── kitty/
-│   ├── rofi/
-│   ├── notifications/
-│   ├── wallpapers/
-│   └── ...
-├── Catppuccin/
-│   ├── hypr/
-│   ├── waybar/
-│   ├── kitty/
-│   ├── rofi/
-│   ├── notifications/
-│   ├── wallpapers/
-│   └── ...
-├── RedBlack/
-│   ├── hypr/
-│   ├── waybar/
-│   ├── kitty/
-│   ├── rofi/
-│   ├── notifications/
-│   ├── wallpapers/
-│   └── ...
-├── Matrix/
-│   └── ...
-├── Spider-Man/
-│   └── ...
-├── Monochrome/
-│   └── ...
-├── bin/
-│   └── dotfiles-setup
-├── install.sh
-└── README.md
-```
+Contributions should keep the shared architecture intact:
 
-The exact contents can be different between rices.
+1. Add or update a theme palette under `themes/<theme-id>/`.
+2. Add theme assets, including wallpapers, under that theme's directory.
+3. Update the generator only when a new application integration is genuinely supported.
+4. Document whether an integration applies live, on next launch, or requires manual setup.
+5. Validate generated configuration and switching before publishing.
 
-One rice might have a music widget, another might have desktop widgets, another might have almost nothing on the desktop. There isn't a required template that every rice has to follow.
-
-The important part is that the config files are real files you can open and edit.
-
-## // SWITCHING
-
-The collection includes a small rice switcher so you can jump between setups without bringing back a giant theme system.
-
-From the repo:
-
-```sh
-git clone https://github.com/yummyfiles/hyprsetups
-cd hyprsetups
-sh install.sh
-```
-
-Or use the switcher:
-
-```sh
-dotfiles-setup list
-dotfiles-setup use <name>
-```
-
-The Rofi selector can also be used to pick a rice directly from the desktop.
-
-## // KEYBINDS
-
-| Shortcut | Action |
-| -------- | ------ |
-| **SUPER + SHIFT + R** | Open the Rofi rice selector |
-
-More keybinds may be added as the collection grows.
-
-## // WHAT'S INSIDE
-
-Each rice is built around normal config files instead of generated config.
-
-Typical stuff includes:
-
-- Hyprland
-- Waybar
-- Kitty
-- Rofi
-- notifications
-- wallpapers
-- GTK / Qt theming
-- app-specific config
-- small helper scripts
-- rice-specific widgets
-
-A rice can use more or less than another rice. If one setup needs a completely different layout, that's fine.
-
-## // DESIGN PHILOSOPHY
-
-**Keep it simple.**
-
-These are meant to be real, usable desktop setups — not a framework for building frameworks.
-
-- actual config files are the rice
-- different rices can be completely different
-- no shared theme compiler
-- no generated config database
-- no unnecessary watchers
-- no runtime override system
-- no giant compatibility layer
-- easy to read
-- easy to modify
-- easy to delete
-
-Basically: clone it, pick a rice, make it yours.
-
-## // CUSTOMIZE IT
-
-Change whatever you want.
-
-Swap wallpapers, change colors, move widgets around, replace Waybar, rewrite the Rofi layout, add your own scripts — whatever.
-
-These are my setups, but they're just dotfiles at the end of the day.
+Do not add six duplicated copies of shared application configuration.
 
 ---
 
-**made by [yummyfiles](https://github.com/yummyfiles)**
+**YUMMYFILES // DEV**  
+Maintained by [@yummyfiles](https://github.com/yummyfiles)
