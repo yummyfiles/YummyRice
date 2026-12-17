@@ -55,6 +55,14 @@ That includes things like:
 
 Not every app supports live theme changes. Where an app supports it, YummyRice should update it without making me close and reopen everything. Where it doesn't, it should be clear about what needs a restart.
 
+## // HOW I GOT HERE
+
+I used to look at r/unixporn setups and wonder how people were doing all of this. One script would switch the entire theme, change the wallpaper, update app colors, reload the desktop, open custom Rofi menus, and somehow make a bunch of different apps look like they belonged together.
+
+I was so fckn confused about how they pulled it off. I thought there had to be some secret to it. Then I started digging into how the pieces actually worked and figured it out: shared palettes, generated configs, app-specific integrations, reload commands, and scripts tying everything together.
+
+So instead of just wondering how they did it, I started building my own version. That's what YummyRice is turning into.
+
 ## // HOW IT WORKS
 
 The theme system is being built around a few parts:
