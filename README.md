@@ -1,12 +1,12 @@
-# HYPRSETUPS // RICE COLLECTION
+# YummyRice
 
-my collection of Hyprland rices.
+my desktop. my themes. my configs.
 
-No giant rice framework. No theme compiler. No database. No 500-file config system.
+YummyRice is my collection of Hyprland setups and the theme system I'm building to bring them together.
 
-Just actual dotfiles, wallpapers, scripts, and a few keybinds to switch between setups.
+The idea is pretty simple: pick a theme, switch your desktop, and have everything match without manually changing a bunch of config files.
 
-## // THE COLLECTION
+## // THE THEMES
 
 ![Hyprland+](assets/hyprland-plus.svg)
 
@@ -20,141 +20,73 @@ Just actual dotfiles, wallpapers, scripts, and a few keybinds to switch between 
 
 ![Monochrome](assets/monochrome.svg)
 
-| Rice | Style |
-| ------ | ----- |
-| **Hyprland+** | polished Hyprland · cyan/blue · modern · futuristic |
-| **Catppuccin** | Catppuccin Mocha · matte · minimal · invisible chrome |
-| **RedBlack** | pure black · pure red · terminal · high contrast |
-| **Matrix** | Matrix green · terminal · digital · hacker |
-| **Spider-Man** | cinematic · dark · rain · red/white accents |
-| **Monochrome** | black/white/gray · experimental · typography-heavy |
+| Theme | Style |
+| ----- | ----- |
+| **Hyprland+** | dark slate · cyan/blue · modern |
+| **Catppuccin** | Mocha · soft colors · minimal |
+| **RedBlack** | pure black · white · red accents |
+| **Matrix** | black · Matrix green · terminal |
+| **Spider-Man** | dark navy · red/blue · cinematic |
+| **Monochrome** | black and white · typography-focused |
+| **Black Glass** | pure black · white · translucent glass · soft blur |
 
-Each rice is its own setup. They can have completely different layouts, widgets, bars, launchers, wallpapers, and app configs.
+Black Glass started as a look I was making for VS Code and Android Studio. Then I thought: why not bring that same style to the whole desktop?
 
-That's kinda the whole point.
+It's built around pure black, crisp white, translucent surfaces, and soft blur. No random gradients or extra visual clutter.
 
-## // FILES + FOLDERS
+## // THE THEME SYSTEM
 
-The repo is intentionally simple.
+I'm moving the project toward one shared theme system instead of maintaining six completely separate desktops.
 
-```text
-hyprsetups/
-├── Hyprland-Plus/
-│   ├── hypr/
-│   ├── waybar/
-│   ├── kitty/
-│   ├── rofi/
-│   ├── notifications/
-│   ├── wallpapers/
-│   └── ...
-├── Catppuccin/
-│   ├── hypr/
-│   ├── waybar/
-│   ├── kitty/
-│   ├── rofi/
-│   ├── notifications/
-│   ├── wallpapers/
-│   └── ...
-├── RedBlack/
-│   ├── hypr/
-│   ├── waybar/
-│   ├── kitty/
-│   ├── rofi/
-│   ├── notifications/
-│   ├── wallpapers/
-│   └── ...
-├── Matrix/
-│   └── ...
-├── Spider-Man/
-│   └── ...
-├── Monochrome/
-│   └── ...
-├── bin/
-│   └── dotfiles-setup
-├── install.sh
-└── README.md
-```
+The goal is to have one theme selector and a shared palette that can generate or update the configs used by different parts of the desktop.
 
-The exact contents can be different between rices.
-
-One rice might have a music widget, another might have desktop widgets, another might have almost nothing on the desktop. There isn't a required template that every rice has to follow.
-
-The important part is that the config files are real files you can open and edit.
-
-## // SWITCHING
-
-The collection includes a small rice switcher so you can jump between setups without bringing back a giant theme system.
-
-From the repo:
-
-```sh
-git clone https://github.com/yummyfiles/hyprsetups
-cd hyprsetups
-sh install.sh
-```
-
-Or use the switcher:
-
-```sh
-dotfiles-setup list
-dotfiles-setup use <name>
-```
-
-The Rofi selector can also be used to pick a rice directly from the desktop.
-
-## // KEYBINDS
-
-| Shortcut | Action |
-| -------- | ------ |
-| **SUPER + SHIFT + R** | Open the Rofi rice selector |
-
-More keybinds may be added as the collection grows.
-
-## // WHAT'S INSIDE
-
-Each rice is built around normal config files instead of generated config.
-
-Typical stuff includes:
+That includes things like:
 
 - Hyprland
 - Waybar
-- Kitty
 - Rofi
-- notifications
-- wallpapers
-- GTK / Qt theming
-- app-specific config
-- small helper scripts
-- rice-specific widgets
+- Kitty
+- Mako
+- GTK and Qt apps
+- Firefox
+- VS Code
+- Spotify
+- other app-specific configs
 
-A rice can use more or less than another rice. If one setup needs a completely different layout, that's fine.
+Not every app supports live theme changes. Where an app supports it, YummyRice should update it without making me close and reopen everything. Where it doesn't, it should be clear about what needs a restart.
+
+## // HOW IT WORKS
+
+The theme system is being built around a few parts:
+
+- **Themes** — palettes, assets, and theme-specific settings.
+- **Generator** — creates the config files an app needs.
+- **Switcher** — applies the selected theme.
+- **Reload handlers** — tell supported apps to pick up the changes.
+- **Backups** — keep existing user configs safe when they're replaced or linked.
+
+The exact implementation is still being brought into this repository. The current GitHub tree still contains the earlier rice collection, so it doesn't represent the full local theme engine yet.
+
+## // REPO STATUS
+
+This repo is being reorganized around the unified theme system.
+
+The existing theme folders and assets are part of the original collection. The newer switcher, generator, application integrations, and live-reload work are being migrated and documented as they become ready.
+
+I'm keeping the project readable and easy to modify. No giant framework just for the sake of having one.
 
 ## // DESIGN PHILOSOPHY
 
-**Keep it simple.**
+- keep it clean
+- make themes feel consistent across apps
+- use normal configs wherever possible
+- don't overwrite user settings without backing them up
+- don't restart apps when a proper live reload is available
+- keep scripts readable
+- don't add dependencies just because
+- make it easy to change things
 
-These are meant to be real, usable desktop setups — not a framework for building frameworks.
-
-- actual config files are the rice
-- different rices can be completely different
-- no shared theme compiler
-- no generated config database
-- no unnecessary watchers
-- no runtime override system
-- no giant compatibility layer
-- easy to read
-- easy to modify
-- easy to delete
-
-Basically: clone it, pick a rice, make it yours.
-
-## // CUSTOMIZE IT
-
-Change whatever you want.
-
-Swap wallpapers, change colors, move widgets around, replace Waybar, rewrite the Rofi layout, add your own scripts — whatever.
-
-These are my setups, but they're just dotfiles at the end of the day.
+Basically, choose a theme and make the whole desktop feel like one setup.
 
 ---
 
