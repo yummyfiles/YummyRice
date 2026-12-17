@@ -1,0 +1,45 @@
+{
+  "id": "space",
+  "name": "Space",
+  "description": "A deep-space palette of nebula violet, midnight indigo, and starlight",
+  "palette": {
+    "bg": "#090611",
+    "bg2": "#120d20",
+    "surface": "#1b1530",
+    "surface2": "#282044",
+    "text": "#f4efff",
+    "text2": "#bdb1d4",
+    "accent": "#c77dff",
+    "accent2": "#7e57c2",
+    "border": "#41335f",
+    "selection": "#2c1848",
+    "error": "#ff657a",
+    "warning": "#ffc857",
+    "success": "#73d6b3"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "space",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#c77dff",
+  "background": "#090611",
+  "foreground": "#f4efff"
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "data",
+    "source": "  /\\_/\\\\\n ( o.o )\n  > ^ <",
+    "color": {
+      "1": "#cba6f7",
+      "2": "#89b4fa",
+      "3": "#cdd6f4"
+    },
+    "padding": {
+      "right": 2
+    }
+  },
+  "display": {
+    "separator": " : ",
+    "color": {
+      "keys": "#cba6f7",
+      "title": "#cdd6f4",
+      "separator": "#45475a"
+    }
+  },
+  "modules": [
+    {
+      "type": "title",
+      "format": "{user-name}@{host-name}",
+      "color": {
+        "user": "#cba6f7",
+        "at": "#a6adc8",
+        "host": "#cdd6f4"
+      }
+    },
+    {
+      "type": "custom",
+      "format": "YummyRice // Catppuccin",
+      "outputColor": "#89b4fa"
+    },
+    {
+      "type": "separator",
+      "format": "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+      "outputColor": "#45475a"
+    },
+    {
+      "type": "os",
+      "key": "SYSTEM",
+      "keyColor": "#cba6f7",
+      "outputColor": "#cdd6f4"
+    },
+    {
+      "type": "wm",
+      "key": "DESKTOP",
+      "keyColor": "#89b4fa",
+      "outputColor": "#cdd6f4"
+    },
+    {
+      "type": "shell",
+      "key": "SHELL",
+      "keyColor": "#89b4fa",
+      "outputColor": "#cdd6f4"
+    },
+    "break",
+    {
+      "type": "packages",
+      "key": "PACKAGES",
+      "keyColor": "#a6adc8",
+      "outputColor": "#cdd6f4"
+    },
+    {
+      "type": "kernel",
+      "key": "KERNEL",
+      "keyColor": "#cba6f7",
+      "outputColor": "#cdd6f4"
+    },
+    "break",
+    {
+      "type": "cpu",
+      "key": "CPU",
+      "keyColor": "#cba6f7",
+      "outputColor": "#cdd6f4"
+    },
+    {
+      "type": "gpu",
+      "key": "GPU",
+      "keyColor": "#89b4fa",
+      "outputColor": "#cdd6f4"
+    },
+    {
+      "type": "memory",
+      "key": "MEMORY",
+      "keyColor": "#a6adc8",
+      "outputColor": "#cdd6f4"
+    },
+    {
+      "type": "disk",
+      "key": "DISK",
+      "keyColor": "#cba6f7",
+      "outputColor": "#cdd6f4"
+    },
+    "break",
+    {
+      "type": "colors",
+      "key": "PALETTE",
+      "symbol": "block"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+/* Programmable Matter :: black metal and pure-red nano-glow */
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar {
+  background: #050607;
+  color: #f3f4f5;
+  border-bottom: 1px solid #4b5055;
+  box-shadow: 0 2px 18px rgba(255, 0, 0, 0.24);
+}
+#custom-brand {
+  color: #ff0000;
+  padding: 0 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(255, 0, 0, 0.95);
+}
+#workspaces { padding: 0 6px; }
+#workspaces button {
+  padding: 0 8px; margin: 0;   color: #4b5055; background: transparent;
+}
+#workspaces button.active {
+  color: #f3f4f5;
+  box-shadow: inset 0 -2px 0 #ff0000, 0 0 10px rgba(255, 0, 0, 0.45);
+}
+#workspaces button:hover { color: #ff3333; background: #15181b; text-shadow: 0 0 6px rgba(255, 0, 0, 0.75); }
+#window { color: #a5aaaf; padding: 0 12px; }
+#pulseaudio, #network, #clock { padding: 0 12px; color: #a5aaaf; }
+#pulseaudio.muted, #network.disconnected { color: #4b5055; }
+#network { color: #ff3333; }
+#clock { color: #f3f4f5; }
+#custom-power { color: #ff0000; padding: 0 14px 0 10px; font-size: 14px; text-shadow: 0 0 8px rgba(255, 0, 0, 0.9); }
+#custom-power:hover { color: #ff2020; text-shadow: 0 0 12px rgba(255, 0, 0, 1); }

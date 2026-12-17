@@ -1,2 +1,5 @@
 name: Hyprland-Plus
-desc: Hyprland Plus rice for Hyprland
+id: hyprland-plus
+status: integrated
+source: ../themes/rices/hyprland-plus
+desc: Dark slate with modern cyan and blue accents

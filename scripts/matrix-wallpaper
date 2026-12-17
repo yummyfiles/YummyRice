@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+RUNTIME="$HOME/.cache/yummyfiles/matrix-wallpaper"
+FRAMES_DIR="$HOME/.config/rices/matrix/wallpaper/frames"
+PIDFILE="$RUNTIME/pid"
+mkdir -p "$RUNTIME"
+
+stop() {
+  if [ -f "$PIDFILE" ]; then
+    kill "$(cat "$PIDFILE")" 2>/dev/null || true
+    rm -f "$PIDFILE"
+  fi
+  pkill -f "matrix-wallpaper-cycle" 2>/dev/null || true
+}
+
+start() {
+  stop
+  if [ ! -d "$FRAMES_DIR" ] || ! ls "$FRAMES_DIR"/frame_*.png >/dev/null 2>&1; then
+    "$HOME/.config/scripts/matrix-wallpaper-generate" >/dev/null 2>&1 || true
+  fi
+  nohup "$HOME/.config/scripts/matrix-wallpaper-cycle" >/dev/null 2>&1 </dev/null &
+  echo $! > "$PIDFILE"
+}
+
+case "${1:-start}" in
+  start) start ;;
+  stop) stop ;;
+  *) echo "usage: matrix-wallpaper start|stop" >&2; exit 2 ;;
+esac

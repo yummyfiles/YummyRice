@@ -1,0 +1,1156 @@
+#!/usr/bin/env python3
+import json, os, sys, pathlib
+
+RICE_ROOT = pathlib.Path.home()/'.config/rices'
+THEME_ROOT = pathlib.Path.home()/'.config/yummyfiles/themes'
+EXPERIENCE_FILE = pathlib.Path.home()/'.config/yummyfiles/theme-experiences.json'
+
+def hex_to_rgb(h):
+    h=h.lstrip('#')
+    return tuple(int(h[i:i+2],16) for i in (0,2,4))
+
+def rgba(h,a=1.0):
+    r,g,b=hex_to_rgb(h)
+    if a>=1: return f'#{h.lstrip("#").lower()}'
+    return f'rgba({r},{g},{b},{a})'
+
+def load(theme):
+    p = THEME_ROOT/theme/'theme.json'
+    if not p.exists():
+        raise SystemExit(f'missing {p}')
+    d=json.load(open(p))
+    pal=d.get('palette') or {
+        'bg':d.get('background','#000000'),'bg2':d.get('background','#000000'),
+        'surface':d.get('background','#111111'),'surface2':'#222222',
+        'text':d.get('foreground','#ffffff'),'text2':'#cccccc',
+        'accent':d.get('accent','#8888ff'),'accent2':d.get('accent','#8888ff'),
+        'border':'#333333','selection':'#444444','error':'#ff5555','warning':'#ffaa00','success':'#55ff55'
+    }
+    d['palette']=pal
+    return d
+
+def write(path, text):
+    path=pathlib.Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    old = path.read_text() if path.exists() else None
+    if old != text:
+        path.write_text(text)
+        return True
+    return False
+
+def gen_gtk(theme, d):
+    pal=d['palette']; g=d.get('gtk',{})
+    strict=d.get('strict_palette',False)
+    selected_bg=pal['selection'] if strict else pal['accent']
+    action_bg=pal['bg'] if strict else pal['accent']
+    action_fg=pal['text'] if strict else pal['bg']
+    action_border=pal['border'] if strict else pal['accent']
+    focus_border=pal['border'] if strict else pal['accent']
+    name=g.get('theme_name','Adwaita-dark')
+    icon=g.get('icon_theme','Adwaita')
+    prefer='1' if g.get('prefer_dark',True) else '0'
+    cursor=g.get('cursor_theme','default')
+    font=g.get('font','JetBrainsMono Nerd Font 10')
+    settings = f"""[Settings]
+gtk-theme-name={name}
+gtk-icon-theme-name={icon}
+gtk-font-name={font}
+gtk-cursor-theme-name={cursor}
+gtk-cursor-theme-size=24
+gtk-toolbar-style=GTK_TOOLBAR_ICONS
+gtk-toolbar-icon-size=GTK_ICON_SIZE_LARGE_TOOLBAR
+gtk-button-images=0
+gtk-menu-images=0
+gtk-enable-event-sounds=1
+gtk-enable-input-feedback-sounds=0
+gtk-xft-antialias=1
+gtk-xft-hinting=1
+gtk-xft-hintstyle=hintslight
+gtk-xft-rgba=rgb
+gtk-application-prefer-dark-theme={prefer}
+"""
+    css = f"""/* yummyfiles theme: {theme} (generated from palette) */
+@define-color theme_bg_color {pal['bg']};
+@define-color theme_fg_color {pal['text']};
+@define-color theme_base_color {pal['bg2']};
+@define-color theme_text_color {pal['text']};
+@define-color theme_selected_bg_color {selected_bg};
+@define-color theme_selected_fg_color {action_fg};
+@define-color borders {pal['border']};
+@define-color insensitive_fg_color {pal['text2']};
+@define-color warning_color {pal['warning']};
+@define-color error_color {pal['error']};
+@define-color success_color {pal['success']};
+
+window.background, .background {{ background-color: {pal['bg']}; color: {pal['text']}; }}
+headerbar, .titlebar {{ background-color: {pal['bg2']}; color: {pal['text']}; border-bottom: 1px solid {pal['border']}; box-shadow: none; min-height: 36px; }}
+headerbar:backdrop, .titlebar:backdrop {{ background-color: {pal['bg']}; color: {pal['text2']}; }}
+.view, textview, textview > text, iconview, .view text {{ background-color: {pal['bg2']}; color: {pal['text']}; caret-color: {pal['accent']}; }}
+.view:selected, .view:selected:focus, iconview:selected, flowboxchild:selected, modelbutton.flat:selected {{ background-color: {pal['selection']}; color: {pal['text']}; }}
+.view:hover:not(:selected) {{ background-color: {pal['surface']}; }}
+selection {{ background-color: {pal['selection']}; color: {pal['text']}; }}
+button {{ background-image: none; background-color: {pal['surface']}; color: {pal['text']}; border: 1px solid {pal['border']}; border-radius: 8px; box-shadow: none; }}
+button:hover {{ background-color: {pal['surface2']}; color: {pal['text']}; }}
+button:checked, button.suggested-action {{ background-color: {action_bg}; color: {action_fg}; border-color: {action_border}; }}
+button.destructive-action {{ background-color: {action_bg}; color: {action_fg}; }}
+entry, spinbutton, searchentry {{ background-color: {pal['bg2']}; color: {pal['text']}; border: 1px solid {pal['border']}; border-radius: 8px; box-shadow: none; caret-color: {pal['accent']}; }}
+entry:focus, spinbutton:focus, searchentry:focus {{ border-color: {focus_border}; box-shadow: 0 0 0 1px {focus_border}; }}
+popover, popover > contents, menu, .menu, .context-menu {{ background-color: {pal['surface']}; color: {pal['text']}; border: 1px solid {pal['border']}; border-radius: 10px; }}
+menuitem, modelbutton {{ color: {pal['text']}; padding: 6px 10px; border-radius: 6px; }}
+menuitem:hover, modelbutton:hover {{ background-color: {pal['selection']}; color: {pal['text']}; }}
+scrollbar slider {{ background-color: {pal['border']}; border-radius: 999px; min-width: 6px; min-height: 6px; }}
+scrollbar slider:hover {{ background-color: {pal['accent2']}; }}
+tooltip, tooltip.background, .tooltip, window.tooltip, window.background.tooltip {{ background-color: {pal['surface']}; color: {pal['text']}; border: 1px solid {pal['border']}; border-radius: 8px; box-shadow: none; outline: none; background-clip: padding-box; }}
+.sidebar, placessidebar, .navigation-sidebar, list.navigation-sidebar {{ background-color: {pal['bg2']}; color: {pal['text']}; }}
+.sidebar row:selected, placessidebar row:selected, .navigation-sidebar row:selected {{ background-color: {pal['selection']}; color: {pal['text']}; }}
+notebook > header {{ background-color: {pal['bg2']}; border-bottom: 1px solid {pal['border']}; }}
+notebook > header tab {{ color: {pal['text2']}; padding: 6px 12px; }}
+notebook > header tab:checked {{ color: {pal['text']}; box-shadow: inset 0 -2px {pal['accent']}; }}
+check, radio {{ background-color: {pal['bg2']}; color: {pal['text']}; border: 1px solid {pal['border']}; }}
+check:checked, radio:checked {{ background-color: {action_bg}; color: {action_fg}; border-color: {action_border}; }}
+switch {{ background-color: {pal['border']}; border-radius: 999px; }}
+switch:checked {{ background-color: {action_bg if strict else pal['accent']}; }}
+switch slider {{ background-color: {pal['text']}; border-radius: 999px; }}
+progressbar trough, scale trough {{ background-color: {pal['surface2']}; border-radius: 999px; min-height: 6px; }}
+progressbar progress, scale highlight {{ background-color: {pal['accent']}; border-radius: 999px; }}
+.level-bar block.filled {{ background-color: {pal['accent']}; }}
+"""
+    base = RICE_ROOT/theme
+    write(base/'gtk/settings.ini', settings)
+    write(base/'gtk/gtk.css', css)
+
+def gen_rofi(theme,d):
+    pal=d['palette']
+    strict=d.get('strict_palette',False)
+    focus_border=pal['border'] if strict else pal['accent']
+    def R(t):
+        for k,v in {
+            '%BG%':pal['bg'], '%BG2%':pal['bg2'], '%SURFACE%':pal['surface'], '%SURFACE2%':pal.get('surface2',pal['surface']),
+            '%TEXT%':pal['text'], '%TEXT2%':pal.get('text2',pal['text']), '%ACCENT%':pal['accent'], '%ACCENT2%':pal.get('accent2',pal['accent']),
+            '%BORDER%':pal.get('border',pal['surface']), '%SEL%':pal.get('selection',pal['surface']),
+            '%FOCUS_BORDER%':focus_border,
+        }.items(): t=t.replace(k,v)
+        return t
+    app = R("""configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    display-drun: "APPS";
+    display-run: "RUN";
+    display-window: "WIN";
+    drun-display-format: "{name}";
+    font: "JetBrainsMono Nerd Font 11";
+}
+* { bg:%BG%; bg-alt:%BG2%; surface:%SURFACE%; fg:%TEXT%; fg-muted:%TEXT2%; accent:%ACCENT%; background-color:transparent; text-color:@fg; }
+window { location:center; anchor:center; width:620px; background-color:@bg; border:2px solid; border-color:%BORDER%; border-radius:14px; padding:0; }
+mainbox { padding:20px; spacing:14px; background-color:transparent; children:[inputbar,listview]; }
+inputbar { padding:12px 14px; spacing:10px; background-color:@bg-alt; border:1px solid; border-color:%BORDER%; border-radius:10px; children:[prompt,entry]; }
+prompt { background-color:transparent; color:@accent; font:"JetBrainsMono Nerd Font Bold 11"; }
+entry { background-color:transparent; text-color:@fg; placeholder:"search..."; placeholder-color:@fg-muted; }
+listview { lines:8; columns:1; fixed-height:true; spacing:4px; scrollbar:false; background-color:transparent; }
+element { padding:10px 12px; spacing:10px; border-radius:10px; background-color:transparent; text-color:@fg; }
+element normal.normal, element alternate.normal { background-color:transparent; text-color:@fg; }
+element selected.normal { background-color:@surface; text-color:%TEXT%; border:1px solid; border-color:%FOCUS_BORDER%; }
+element-icon { size:20px; background-color:transparent; }
+element-text { background-color:transparent; text-color:inherit; vertical-align:0.5; highlight:bold %ACCENT2%; }
+""")
+    sel = R("""configuration { show-icons:false; font:"JetBrainsMono Nerd Font 11"; }
+* { bg:%BG%; bg-alt:%BG2%; surface:%SURFACE%; fg:%TEXT%; fg-muted:%TEXT2%; accent:%ACCENT%; background-color:transparent; text-color:@fg; }
+window { location:center; anchor:center; width:420px; background-color:@bg; border:2px solid; border-color:%FOCUS_BORDER%; border-radius:16px; padding:0; }
+mainbox { padding:20px; spacing:14px; background-color:transparent; children:[message,listview]; }
+message { background-color:transparent; padding:0 0 4px 0; }
+textbox { background-color:transparent; text-color:@accent; font:"JetBrainsMono Nerd Font Bold 13"; horizontal-align:0.5; }
+listview { lines:12; columns:1; fixed-height:false; spacing:6px; scrollbar:true; background-color:transparent; }
+element { padding:12px 14px; border-radius:10px; background-color:@bg-alt; text-color:@fg; }
+element normal.normal, element alternate.normal { background-color:@bg-alt; text-color:@fg; }
+element selected.normal { background-color:@surface; text-color:%TEXT%; border:1px solid; border-color:%FOCUS_BORDER%; }
+element-text { background-color:transparent; text-color:inherit; horizontal-align:0.0; vertical-align:0.5; highlight:bold %ACCENT2%; }
+""")
+    pwr = R("""configuration { show-icons:false; font:"JetBrainsMono Nerd Font 32"; }
+* { bg:%BG%; bg-alt:%BG2%; surface:%SURFACE%; fg:%TEXT%; fg-muted:%TEXT2%; accent:%ACCENT%; background-color:transparent; text-color:@fg; }
+window { location:center; anchor:center; width:360px; background-color:@bg; border:2px solid; border-color:%FOCUS_BORDER%; border-radius:20px; padding:0; }
+mainbox { padding:22px; spacing:0; background-color:transparent; children:[listview]; }
+listview { lines:2; columns:3; fixed-height:true; fixed-columns:true; spacing:14px; cycle:true; scrollbar:false; background-color:transparent; layout:vertical; flow:horizontal; }
+element { padding:26px 0px; border-radius:16px; background-color:@bg-alt; text-color:@fg-muted; cursor:pointer; }
+element normal.normal, element alternate.normal { background-color:@bg-alt; text-color:@fg-muted; }
+element selected.normal { background-color:@surface; text-color:@accent; border:2px solid; border-color:%FOCUS_BORDER%; }
+element-text { background-color:transparent; text-color:inherit; horizontal-align:0.5; vertical-align:0.5; expand:true; font:"JetBrainsMono Nerd Font 32"; }
+""")
+    base = RICE_ROOT/theme
+    write(base/'rofi/config.rasi', app)
+    write(base/'rofi/theme-selector.rasi', sel)
+    write(base/'rofi/power-menu.rasi', pwr)
+
+def gen_notification_center(theme,d,experience):
+    pal=d['palette']
+    spec=experience.get('notification',{})
+    style=spec.get('style','standard')
+    radius=int(spec.get('radius',8))
+    width=int(spec.get('width',600))
+    strict=d.get('strict_palette',False)
+    if style == 'glass':
+        bg='rgba(10,10,12,0.84)'
+        border='rgba(255,255,255,0.22)'
+        item_bg='rgba(255,255,255,0.05)'
+        selected='rgba(255,255,255,0.14)'
+        selected_text=pal['text']
+    elif style == 'soft':
+        bg=pal['bg']
+        border=pal['accent']
+        item_bg=pal['bg2']
+        selected=pal['surface']
+        selected_text=pal['text']
+    elif style in ('terminal','alert','nanolattice'):
+        bg=pal['bg']
+        border=pal['accent']
+        item_bg=pal['bg2']
+        selected=pal['selection']
+        selected_text=pal['text']
+    elif style == 'noir':
+        bg=pal['bg2']
+        border=pal.get('border',pal['accent'])
+        item_bg=pal['bg']
+        selected=pal['surface']
+        selected_text=pal['text']
+    elif style == 'split':
+        bg=pal['bg']
+        border=pal['accent']
+        item_bg=pal['surface']
+        selected=pal['accent']
+        selected_text=pal['bg']
+    elif style == 'cockpit':
+        bg=pal['bg2']
+        border=pal['accent']
+        item_bg=pal['bg']
+        selected=pal['surface']
+        selected_text=pal['text']
+    elif style == 'orbital':
+        bg=pal['bg2']
+        border=pal['accent2']
+        item_bg=pal['bg']
+        selected=pal['surface']
+        selected_text=pal['text']
+    elif style in ('web','tasm','suit','pulse','classic','stark'):
+        bg=pal['bg']
+        border=pal.get('accent2',pal['accent']) if style in ('tasm','classic','stark') else pal['accent']
+        item_bg=pal['bg2']
+        selected=pal['accent'] if style in ('pulse','stark') else pal['selection']
+        selected_text=pal['bg'] if style in ('pulse','stark') else pal['text']
+    elif style == 'neon':
+        bg=pal['bg']
+        border=pal['accent']
+        item_bg=pal['bg2']
+        selected=pal['accent']
+        selected_text=pal['bg']
+    else:
+        bg=pal['bg']
+        border=pal['border'] if strict else pal['accent']
+        item_bg=pal['bg2']
+        selected=pal['selection']
+        selected_text=pal['text']
+    border_size=2 if style in ('alert','nanolattice','cockpit') else 1
+    txt=f'''configuration {{
+    show-icons: false;
+    font: "JetBrainsMono Nerd Font 11";
+}}
+* {{
+    bg: {bg};
+    bg-alt: {pal['bg2']};
+    item-bg: {item_bg};
+    selected-bg: {selected};
+    fg: {pal['text']};
+    muted: {pal.get('text2',pal['text'])};
+    accent: {pal['accent']};
+    background-color: transparent;
+    text-color: @fg;
+}}
+window {{
+    location: center;
+    anchor: center;
+    width: {width}px;
+    background-color: @bg;
+    border: {border_size}px solid;
+    border-color: {border};
+    border-radius: {radius}px;
+    padding: 0;
+}}
+mainbox {{
+    padding: 18px;
+    spacing: 10px;
+    background-color: transparent;
+    children: [message, listview];
+}}
+message {{
+    background-color: @bg-alt;
+    padding: 10px 12px;
+    border-radius: {min(radius,12)}px;
+}}
+textbox {{
+    background-color: transparent;
+    text-color: @accent;
+    font: "JetBrainsMono Nerd Font Bold 11";
+}}
+listview {{
+    lines: 14;
+    columns: 1;
+    fixed-height: false;
+    spacing: 4px;
+    scrollbar: true;
+    background-color: transparent;
+}}
+element {{
+    padding: 10px 12px;
+    border-radius: {min(radius,12)}px;
+    background-color: @item-bg;
+    text-color: @fg;
+}}
+element normal.normal, element alternate.normal {{
+    background-color: @item-bg;
+    text-color: @fg;
+}}
+element selected.normal {{
+    background-color: @selected-bg;
+    text-color: {selected_text};
+    border: 1px solid;
+    border-color: {border};
+}}
+element-text {{
+    background-color: transparent;
+    text-color: inherit;
+    vertical-align: 0.5;
+    highlight: bold {pal.get('accent2',pal['accent'])};
+}}
+'''
+    write(RICE_ROOT/theme/'rofi/notification-center.rasi',txt)
+
+def gen_fastfetch(theme,d,experience):
+    pal=d['palette']
+    spec=experience.get('fastfetch',{})
+    logo=spec.get('logo','YummyRice')
+    layout=spec.get('layout','compact')
+    layouts={
+        'compact':[
+            ('os','SYSTEM','accent'),('kernel','KERNEL','accent'),
+            ('uptime','UPTIME','accent2'),('shell','SHELL','accent2'),
+            ('wm','COMPOSITOR','text2'),('cpu','CPU','accent'),
+            ('gpu','GPU','accent2'),('memory','MEMORY','text2'),('disk','DISK','accent')
+        ],
+        'soft':[
+            ('os','SYSTEM','accent'),('wm','DESKTOP','accent2'),
+            ('shell','SHELL','accent2'),('packages','PACKAGES','text2'),
+            ('kernel','KERNEL','accent'),('cpu','CPU','accent'),
+            ('gpu','GPU','accent2'),('memory','MEMORY','text2'),('disk','DISK','accent')
+        ],
+        'terminal':[
+            ('os','SYSTEM','accent'),('kernel','KERNEL','accent2'),
+            ('packages','PACKAGES','text2'),('shell','SHELL','accent'),
+            ('uptime','UPTIME','accent2'),('cpu','CPU','accent'),
+            ('memory','MEMORY','accent2'),('gpu','GPU','text2')
+        ],
+        'minimal':[
+            ('os','SYSTEM','accent'),('kernel','KERNEL','text2'),
+            ('wm','COMPOSITOR','accent2'),('cpu','CPU','accent'),
+            ('memory','MEMORY','text2')
+        ],
+        'night':[
+            ('os','SYSTEM','accent'),('kernel','KERNEL','text2'),
+            ('uptime','UPTIME','accent2'),('wm','COMPOSITOR','accent'),
+            ('cpu','CPU','accent2'),('gpu','GPU','text2'),
+            ('memory','MEMORY','accent'),('disk','DISK','text2')
+        ],
+        'panel':[
+            ('os','SYSTEM','accent'),('kernel','KERNEL','accent2'),
+            ('packages','PACKAGES','text2'),('wm','COMPOSITOR','accent'),
+            ('uptime','UPTIME','accent2'),('cpu','CPU','accent'),
+            ('gpu','GPU','accent2'),('memory','MEMORY','text2'),('disk','DISK','accent')
+        ]
+    }
+    if layout not in layouts:
+        raise ValueError(f'{theme}: unknown Fastfetch layout {layout}')
+    modules=[
+        {
+            'type':'title',
+            'format':'{user-name}@{host-name}',
+            'color':{'user':pal['accent'],'at':pal.get('text2',pal['text']),'host':pal['text']}
+        },
+        {'type':'custom','format':f"YummyRice // {d.get('name',theme)}",'outputColor':pal['accent2']},
+        {'type':'separator','format':'─' * 24,'outputColor':pal.get('border',pal['accent'])},
+    ]
+    for index,(kind,key,color_name) in enumerate(layouts[layout]):
+        if index in (3,5):
+            modules.append('break')
+        modules.append({
+            'type':kind,
+            'key':key,
+            'keyColor':pal[color_name],
+            'outputColor':pal['text']
+        })
+    modules.append('break')
+    modules.append({'type':'colors','key':'PALETTE','symbol':'block'})
+    config={
+        '$schema':'https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json',
+        'logo':{
+            'type':'data',
+            'source':logo,
+            'color':{'1':pal['accent'],'2':pal.get('accent2',pal['accent']),'3':pal['text']},
+            'padding':{'right':2}
+        },
+        'display':{
+            'separator':' : ',
+            'color':{'keys':pal['accent'],'title':pal['text'],'separator':pal.get('border',pal['accent'])}
+        },
+        'modules':modules
+    }
+    write(RICE_ROOT/theme/'fastfetch/config.jsonc',json.dumps(config,indent=2,ensure_ascii=True)+'\n')
+
+def gen_waybar(theme,d,experience):
+    style=experience.get('waybar')
+    power_command=str(pathlib.Path.home()/'.config/scripts/power-menu')
+    if style not in ('blackglass-pill','catppuccin-pill'):
+        path=RICE_ROOT/theme/'waybar/config.jsonc'
+        content=path.read_text(encoding='utf-8')
+        marker='"on-click": "power-menu"'
+        if content.count(marker) != 1:
+            raise SystemExit(f'{theme}: expected one Waybar power-menu command in {path}')
+        write(path,content.replace(marker,f'"on-click": {json.dumps(power_command)}'))
+        return
+    pal=d['palette']
+    glass=style == 'blackglass-pill'
+    config={
+        'layer':'top',
+        'position':'top',
+        'width':1040 if glass else 1140,
+        'height':40 if glass else 42,
+        'margin-top':8 if glass else 10,
+        'margin-left':0,
+        'margin-right':0,
+        'spacing':6 if glass else 8,
+        'modules-left':['custom/brand','hyprland/workspaces'],
+        'modules-center':['clock'] if glass else ['hyprland/window'],
+        'modules-right':['pulseaudio','network','custom/power'] if glass else ['pulseaudio','network','clock','custom/power'],
+        'custom/brand':{'format':'YUMMYFILES // ARCH','tooltip':False},
+        'hyprland/workspaces':{
+            'format':'{id}',
+            'on-click':'activate',
+            'all-outputs':True,
+            'persistent-workspaces':{'*':5}
+        },
+        'hyprland/window':{'max-length':48,'format':'{title}','separate-outputs':True},
+        'pulseaudio':{
+            'format':'{icon} {volume}%',
+            'format-muted':'\udb81\udf5f muted',
+            'format-icons':{'default':['\udb81\udd7f','\udb81\udd80','\udb81\udd7e']},
+            'on-click':'pavucontrol',
+            'tooltip':False
+        },
+        'network':{
+            'format-wifi':'{icon} {signalStrength}%',
+            'format-ethernet':'\udb80\ude00 eth',
+            'format-disconnected':'\udb82\udd2d off',
+            'format-icons':['\udb82\udd1f','\udb82\udd22','\udb82\udd25','\udb82\udd28'],
+            'tooltip':True,
+            'tooltip-format':'{essid}'
+        },
+        'clock':{
+            'format':'{:%I:%M %p}',
+            'tooltip-format':'{:%A, %B %d %Y}'
+        },
+        'custom/power':{'format':'\u23fb','tooltip':False,'on-click':power_command}
+    }
+    if glass:
+        css=f'''/* Black Glass: one quiet, floating glass pill. */
+* {{
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}}
+window#waybar {{
+  background: rgba(10,10,12,0.56);
+  color: {pal['text']};
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 999px;
+}}
+#custom-brand {{ color: #ffffff; padding: 0 16px; font-weight: 700; letter-spacing: 0.5px; }}
+#workspaces {{ padding: 0 6px; }}
+#workspaces button {{
+  padding: 0 9px;
+  margin: 6px 2px;
+  color: rgba(255,255,255,0.42);
+  background: transparent;
+  border-radius: 999px;
+  transition: background-color 140ms ease, color 140ms ease;
+}}
+#workspaces button.active {{ color: #ffffff; background: rgba(255,255,255,0.15); }}
+#workspaces button:hover {{ color: #ffffff; background: rgba(255,255,255,0.09); }}
+#clock {{ color: #ffffff; padding: 0 18px; font-weight: 600; }}
+#pulseaudio, #network {{ padding: 0 12px; color: rgba(255,255,255,0.78); }}
+#pulseaudio.muted, #network.disconnected {{ color: rgba(255,255,255,0.38); }}
+#custom-power {{
+  color: rgba(255,255,255,0.9);
+  padding: 0 16px;
+  margin: 5px 6px 5px 2px;
+  font-size: 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.07);
+  transition: background-color 140ms ease, color 140ms ease;
+}}
+#custom-power:hover {{ background: rgba(255,255,255,0.16); color: #ffffff; }}
+'''
+    else:
+        css=f'''/* Catppuccin Mocha: a playful row of floating soft-color pills. */
+* {{
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}}
+window#waybar {{ background: transparent; color: {pal['text']}; }}
+#custom-brand {{
+  color: {pal['accent']};
+  background: {pal['bg2']};
+  padding: 0 16px;
+  margin: 4px 2px;
+  border-radius: 999px;
+  font-weight: 700;
+}}
+#workspaces {{ background: {pal['bg2']}; margin: 4px 2px; padding: 0 6px; border-radius: 999px; }}
+#workspaces button {{
+  padding: 0 9px;
+  margin: 5px 2px;
+  color: {pal['text2']};
+  background: transparent;
+  border-radius: 999px;
+  transition: background-color 160ms ease, color 160ms ease;
+}}
+#workspaces button.active {{ color: {pal['bg']}; background: {pal['accent']}; }}
+#workspaces button:hover {{ color: {pal['text']}; background: {pal['surface']}; }}
+#window {{
+  color: {pal['text2']};
+  background: {pal['bg2']};
+  padding: 0 18px;
+  margin: 4px 2px;
+  border-radius: 999px;
+}}
+#pulseaudio, #network, #clock, #custom-power {{
+  padding: 0 14px;
+  margin: 4px 2px;
+  border-radius: 999px;
+  background: {pal['bg2']};
+  transition: background-color 160ms ease, color 160ms ease;
+}}
+#pulseaudio {{ color: {pal['pink'] if 'pink' in pal else pal['accent2']}; }}
+#network {{ color: {pal['blue'] if 'blue' in pal else pal['accent']}; }}
+#clock {{ color: {pal['text']}; font-weight: 600; }}
+#pulseaudio.muted, #network.disconnected {{ color: {pal['text2']}; }}
+#custom-power {{ color: {pal['red'] if 'red' in pal else pal['accent2']}; font-size: 14px; }}
+#custom-power:hover {{ background: {pal['surface']}; color: {pal['text']}; }}
+'''
+    write(RICE_ROOT/theme/'waybar/config.jsonc',json.dumps(config,indent=2,ensure_ascii=True)+'\n')
+    write(RICE_ROOT/theme/'waybar/style.css',css)
+
+def gen_hyprlock(theme,d):
+    pal=d['palette']
+    strict=d.get('strict_palette',False)
+    outline_color=pal['border'] if strict else pal['accent']
+    def hx(k): return pal[k].lstrip('#')
+    wp = d.get('wallpaper','') or d.get('meta',{}).get('wallpaper','')
+    if wp and not (wp.startswith('~') or pathlib.Path(wp).is_absolute()):
+        wp = str(RICE_ROOT/theme/wp)
+    wp_path = wp.replace('~', str(pathlib.Path.home())) if wp else ''
+    wp_cfg = wp_path.replace(str(pathlib.Path.home()), '~') if wp_path else ''
+    # use wallpaper if present, else solid color
+    bg_block = f"""background {{
+    monitor =
+    path = {wp_cfg}
+    blur_passes = 2
+    blur_size = 5
+    color = rgb({hx('bg')})
+}}""" if wp_path and pathlib.Path(wp_path).exists() else f"""background {{
+    monitor =
+    color = rgb({hx('bg')})
+}}"""
+    txt = f"""# generated from yummyfiles theme: {theme}
+general {{
+    disable_loading_bar = true
+    hide_cursor = true
+    no_fade_in = false
+}}
+
+{bg_block}
+
+label {{
+    monitor =
+    text = cmd[update:1000] date +"%H:%M"
+    color = rgb({hx('text')})
+    font_size = 72
+    font_family = JetBrainsMono Nerd Font
+    position = 0, 100
+    halign = center
+    valign = center
+}}
+
+label {{
+    monitor =
+    text = cmd[update:60000] date +"%A, %d %B %Y"
+    color = rgb({hx('text2')})
+    font_size = 16
+    font_family = JetBrainsMono Nerd Font
+    position = 0, 35
+    halign = center
+    valign = center
+}}
+
+input-field {{
+    monitor =
+    size = 300, 50
+    outline_thickness = 2
+    dots_size = 0.25
+    dots_spacing = 0.3
+    dots_center = true
+    outer_color = rgb({outline_color.lstrip('#')})
+    inner_color = rgb({hx('bg2')})
+    font_color = rgb({hx('text')})
+    fade_on_empty = false
+    placeholder_text = <i>Password...</i>
+    position = 0, -80
+    halign = center
+    valign = center
+}}
+"""
+    write(RICE_ROOT/theme/'hyprlock/hyprlock.conf', txt)
+
+def gen_hyprpaper(theme,d):
+    wallpaper = RICE_ROOT/theme/'wallpaper/wallpaper.png'
+    if not wallpaper.is_file():
+        raise SystemExit(f'{theme}: generated wallpaper is missing: {wallpaper}')
+    txt=f"""# generated from YummyRice theme: {theme}
+splash = false
+wallpaper {{
+    monitor =
+    path = {wallpaper}
+    fit_mode = cover
+}}
+"""
+    write(RICE_ROOT/theme/'hypr/hyprpaper.conf', txt)
+
+def gen_btop(theme,d):
+    pal=d['palette']
+    txt=f'''# yummyfiles btop theme: {theme}
+theme[main_bg]="{pal['bg']}"
+theme[main_fg]="{pal['text']}"
+theme[title]="{pal['text']}"
+theme[hi_fg]="{pal['accent']}"
+theme[selected_bg]="{pal['selection']}"
+theme[selected_fg]="{pal['text']}"
+theme[inactive_fg]="{pal['text2']}"
+theme[graph_text]="{pal['text2']}"
+theme[meter_bg]="{pal['surface2']}"
+theme[proc_misc]="{pal['accent2']}"
+theme[cpu_box]="{pal['border']}"
+theme[mem_box]="{pal['border']}"
+theme[net_box]="{pal['border']}"
+theme[proc_box]="{pal['border']}"
+theme[div_line]="{pal['border']}"
+theme[temp_start]="{pal['success']}"
+theme[temp_mid]="{pal['warning']}"
+theme[temp_end]="{pal['error']}"
+theme[cpu_start]="{pal['accent2']}"
+theme[cpu_mid]="{pal['accent']}"
+theme[cpu_end]="{pal['error']}"
+theme[free_start]="{pal['success']}"
+theme[free_mid]=""
+theme[free_end]="{pal['surface2']}"
+theme[cached_start]="{pal['accent2']}"
+theme[cached_mid]=""
+theme[cached_end]="{pal['surface2']}"
+theme[available_start]="{pal['warning']}"
+theme[available_mid]=""
+theme[available_end]="{pal['surface2']}"
+theme[used_start]="{pal['accent']}"
+theme[used_mid]=""
+theme[used_end]="{pal['surface2']}"
+theme[download_start]="{pal['accent2']}"
+theme[download_mid]=""
+theme[download_end]="{pal['surface2']}"
+theme[upload_start]="{pal['accent']}"
+theme[upload_mid]=""
+theme[upload_end]="{pal['surface2']}"
+theme[process_start]="{pal['accent2']}"
+theme[process_mid]="{pal['accent']}"
+theme[process_end]="{pal['error']}"
+'''
+    write(RICE_ROOT/theme/'btop/theme.theme', txt)
+    # btop.conf: preserve existing user settings if present, only enforce color_theme.
+    conf = pathlib.Path.home()/'.config/btop/btop.conf'
+    existing = conf.read_text() if conf.exists() else ''
+    lines = []
+    seen=False
+    for line in existing.splitlines():
+        if line.startswith('color_theme ='):
+            lines.append('color_theme = "yummy-current"')
+            seen=True
+        else:
+            lines.append(line)
+    if not seen:
+        lines.append('color_theme = "yummy-current"')
+    if existing.strip() == '':
+        lines = ['color_theme = "yummy-current"', 'theme_background = False', 'truecolor = True', 'vim_keys = True']
+    write(RICE_ROOT/theme/'btop/btop.conf', '\n'.join(lines).rstrip() + '\n')
+
+def gen_cava(theme,d):
+    pal=d['palette']
+    # Preserve non-color settings from user's current cava config when possible.
+    src = pathlib.Path.home()/'.config/cava/config'
+    base = src.read_text() if src.exists() else ''
+    out=[]; skip=False
+    for line in base.splitlines():
+        if line.strip().lower().startswith('[color]'):
+            skip=True; continue
+        if skip and line.startswith('['):
+            skip=False
+        if not skip:
+            out.append(line)
+    if not base.strip():
+        out = ['[general]','bars = 40','framerate = 60','autosens = 1','', '[input]','method = pulse','', '[output]','method = ncurses','channels = mono','', '[smoothing]','noise_reduction = 35','']
+    color = "\n[color]\nbackground = '" + pal['bg'] + "'\nforeground = '" + pal['accent'] + "'\ngradient = 1\ngradient_count = 2\ngradient_color_1 = '" + pal['accent2'] + "'\ngradient_color_2 = '" + pal['accent'] + "'\n"
+    write(RICE_ROOT/theme/'cava/config', '\n'.join(out).rstrip() + '\n' + color)
+
+def gen_qt(theme,d):
+    pal=d['palette']
+    strict=d.get('strict_palette',False)
+    base=RICE_ROOT/theme
+    palette_paths = [
+        base/'qt5ct/colors/yummy-current.conf',
+        base/'qt6ct/colors/yummy-current.conf',
+    ]
+    appearance = 'custom_palette=false'
+    if strict:
+        roles = [
+            'text', 'bg', 'bg', 'bg', 'bg', 'bg', 'text', 'text', 'text',
+            'bg', 'bg', 'bg', 'bg', 'text', 'text', 'text', 'bg', 'bg',
+            'text', 'text', 'accent',
+        ]
+        colors = ', '.join('#ff' + pal[role].lstrip('#').lower() for role in roles)
+        scheme = (
+            '[ColorScheme]\n'
+            f'active_colors={colors}\n'
+            f'disabled_colors={colors}\n'
+            f'inactive_colors={colors}\n'
+        )
+        for path in palette_paths:
+            write(path, scheme)
+        appearance = 'custom_palette=true'
+    conf = f"""[Appearance]
+{appearance}
+icon_theme={d.get('gtk',{}).get('icon_theme','Adwaita')}
+standard_dialogs=default
+style=Fusion
+
+[Fonts]
+fixed="JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+general="JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+
+[Interface]
+activate_item_on_single_click=1
+gui_effects=@Invalid()
+menus_have_icons=true
+"""
+    for kind, path in zip(('qt5ct', 'qt6ct'), palette_paths):
+        qtconf = conf
+        if strict:
+            qtconf = qtconf.replace(
+                appearance,
+                appearance + f'\ncolor_scheme_path={pathlib.Path.home()}/.config/{kind}/colors/yummy-current.conf',
+            )
+        write(base/f'{kind}/{kind}.conf', qtconf)
+        if not strict:
+            path.unlink(missing_ok=True)
+
+def gen_kvantum(theme,d):
+    pal=d['palette']
+    # Only MonoBlack/MonoFlat are installed locally; pick closest by background.
+    r,g,b = hex_to_rgb(pal['bg'])
+    lum = (r*299+g*587+b*114)/1000
+    base = 'MonoBlack' if lum < 40 else 'MonoFlat'
+    if theme == 'catppuccin': base='MonoFlat'
+    txt = f"[General]\ntheme={base}\n"
+    write(RICE_ROOT/theme/'kvantum/kvantum.kvconfig', txt)
+
+def gen_vscode(theme,d):
+    pal=d['palette']
+    strict=d.get('strict_palette',False)
+    r,g,b = hex_to_rgb(pal['bg'])
+    base_theme = 'Default Light Modern' if (r*299+g*587+b*114)/1000 > 140 else 'Default Dark Modern'
+    action_bg=pal['bg'] if strict else pal['accent']
+    action_fg=pal['text'] if strict else pal['bg']
+    focus_border=pal['border'] if strict else pal['accent']
+    line_number_fg=pal['text2'] if strict else pal['border']
+    settings = {
+        "workbench.colorTheme": base_theme,
+        "workbench.colorCustomizations": {
+            "titleBar.activeBackground": pal['bg2'],
+            "titleBar.activeForeground": pal['text'],
+            "titleBar.inactiveBackground": pal['bg'],
+            "titleBar.inactiveForeground": pal['text2'],
+            "activityBar.background": pal['bg'],
+            "activityBar.foreground": pal['accent'],
+            "activityBar.inactiveForeground": pal['text2'],
+            "sideBar.background": pal['bg2'],
+            "sideBar.foreground": pal['text'],
+            "sideBarTitle.foreground": pal['text'],
+            "statusBar.background": pal['bg2'],
+            "statusBar.foreground": pal['text'],
+            "statusBar.noFolderBackground": pal['bg2'],
+            "editor.background": pal['bg'],
+            "editor.foreground": pal['text'],
+            "editor.selectionBackground": pal['selection'],
+            "editor.lineHighlightBackground": pal['surface'],
+            "editorCursor.foreground": pal['accent'],
+            "editorLineNumber.foreground": line_number_fg,
+            "editorLineNumber.activeForeground": pal['accent'],
+            "tab.activeBackground": pal['surface'],
+            "tab.activeForeground": pal['text'],
+            "tab.inactiveBackground": pal['bg2'],
+            "tab.inactiveForeground": pal['text2'],
+            "panel.background": pal['bg2'],
+            "panel.border": pal['border'],
+            "terminal.background": pal['bg'],
+            "terminal.foreground": pal['text'],
+            "focusBorder": focus_border,
+            "selection.background": pal['selection'],
+            "list.activeSelectionBackground": pal['selection'],
+            "list.activeSelectionForeground": pal['text'],
+            "list.hoverBackground": pal['surface'],
+            "badge.background": action_bg,
+            "badge.foreground": action_fg,
+            "button.background": action_bg,
+            "button.foreground": action_fg,
+        }
+    }
+    if strict:
+        settings["workbench.colorCustomizations"].update({
+            "foreground": pal['text'],
+            "sideBar.border": pal['border'],
+            "editorGroup.border": pal['border'],
+            "contrastBorder": pal['border'],
+            "activeContrastBorder": pal['border'],
+        })
+    write(RICE_ROOT/theme/'vscode/settings.json', json.dumps(settings, indent=2) + '\n')
+
+def gen_spicetify(theme,d):
+    pal=d['palette']
+    def h(k): return pal[k].lstrip('#')
+    strict=d.get('strict_palette',False)
+    panel_bg=pal['bg'] if strict else 'rgba(0, 0, 0, 0.68)'
+    border_color=pal['border'] if strict else 'rgba(255, 255, 255, 0.06)'
+    selected_row=pal['selection'] if strict else 'rgba(255, 255, 255, 0.06)'
+    misc_color=pal['surface'] if strict else 'rgba(255, 255, 255, 0.10)'
+    hover_bg=pal['bg'] if strict else 'rgba(255, 255, 255, 0.08)'
+    button_bg=pal['bg'] if strict else pal['accent']
+    ini_bg=h('bg') if strict else '000000'
+    css_bg=pal['bg'] if strict else '#000000'
+    button_bg_rule=f'button, .button, .Button {{ background-color: {pal["bg"]} !important; color: {pal["text"]} !important; }}' if strict else ''
+    text_rule=f'html, body, #app-root, #app-root * {{ color: {pal["text"]} !important; }}' if strict else ''
+    ini = ("[yummy]\n"
+        f"text               = {h('text')}\n"
+        f"subtext            = {h('text2')}\n"
+        f"main               = {ini_bg}\n"
+        f"main-elevated      = {ini_bg}\n"
+        f"sidebar            = {ini_bg}\n"
+        f"player             = {ini_bg}\n"
+        f"card               = {ini_bg}\n"
+        f"shadow             = {ini_bg}\n"
+        f"selected-row       = {h('selection') if strict else '121212'}\n"
+        f"button             = {h('bg') if strict else h('accent')}\n"
+        f"button-active      = {h('bg') if strict else h('accent')}\n"
+        f"button-disabled    = {h('surface') if strict else '1a1a1a'}\n"
+        f"tab-active         = {ini_bg}\n"
+        f"notification       = {ini_bg}\n"
+        f"notification-error = {h('bg') if strict else h('error')}\n"
+        f"misc               = {h('surface') if strict else '1a1a1a'}\n")
+    css = f""":root {{
+  --spice-main: {css_bg};
+  --spice-main-elevated: {css_bg};
+  --spice-text: {pal['text']};
+  --spice-subtext: {pal['text2']};
+  --spice-button: {button_bg};
+  --spice-sidebar: {panel_bg};
+  --spice-player: {panel_bg};
+  --spice-card: {css_bg};
+  --spice-shadow: transparent;
+  --spice-selected-row: {selected_row};
+  --spice-tab-active: {css_bg};
+  --spice-notification: {css_bg};
+  --spice-misc: {misc_color};
+  color-scheme: dark;
+}}
+html, body, #app-root, .Root__top-container, .Root__main-view, .MainView, .main-view-container, .main-view-container__scroll-node, .content, .main-content {{
+  background: {css_bg} !important;
+  background-image: none !important;
+  color: {pal['text']} !important;
+}}
+.Root__nav-bar, .LeftSidebar, .Root__right-sidebar, .RightSidebar, .main-top-bar, .TopBar, .player, .PlayerBar, .bar-GlqXlW {{
+  background: {panel_bg} !important;
+  backdrop-filter: blur(28px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(120%) !important;
+  border-color: {border_color} !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}}
+.Root__main-view::before, .Root__main-view::after, .main-view-container::before, .main-view-container::after, .content::before, .content::after, .hero, .background, .BlurredBackground, .blurred-background, .now-playing-bar::before {{
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}}
+.card, .tile, .row, .list-row, .playlist-row {{
+  background: {css_bg} !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}}
+button, .button, .Button {{
+  background-image: none !important;
+  box-shadow: none !important;
+}}
+button:hover, .button:hover, .Button:hover {{
+  background-color: {hover_bg} !important;
+}}
+{button_bg_rule}
+{text_rule}
+button[aria-label*="What's New"], button[aria-label*="Install App"], button[aria-label*="Notifications"], button[aria-label*="Explore Premium"], a[href*="premium"], .upgrade-container, .premium-cta, .trial-banner, .marketing-banner {{
+  display: none !important;
+}}
+"""
+    write(RICE_ROOT/theme/'spicetify/color.ini', ini)
+    write(RICE_ROOT/theme/'spicetify/user.css', css)
+
+def gen_firefox(theme,d):
+    pal=d['palette']
+    strict=d.get('strict_palette',False)
+    focus_border=pal['border'] if strict else pal['accent']
+    tab_border='var(--y-border)' if strict else 'var(--y-accent)'
+    text_rule=f'* {{ color: {pal["text"]} !important; }}' if strict else ''
+    css = f"""/* yummyfiles firefox theme: {theme} (generated) - minimal chrome */
+:root {{
+  --y-bg: {pal['bg']};
+  --y-bg2: {pal['bg2']};
+  --y-surface: {pal['surface']};
+  --y-text: {pal['text']};
+  --y-text2: {pal['text2']};
+  --y-accent: {pal['accent']};
+  --y-border: {pal['border']};
+  --toolbar-bgcolor: var(--y-bg2) !important;
+  --toolbar-color: var(--y-text) !important;
+  --lwt-accent-color: var(--y-bg) !important;
+  --lwt-text-color: var(--y-text) !important;
+  --tab-selected-bgcolor: var(--y-surface) !important;
+  --tab-selected-textcolor: var(--y-text) !important;
+  --arrowpanel-background: var(--y-surface) !important;
+  --arrowpanel-color: var(--y-text) !important;
+  --arrowpanel-border-color: var(--y-border) !important;
+  --chrome-content-separator-color: var(--y-border) !important;
+  --toolbar-field-background-color: var(--y-bg) !important;
+  --toolbar-field-color: var(--y-text) !important;
+  --toolbar-field-border-color: var(--y-border) !important;
+  --toolbar-field-focus-border-color: {focus_border} !important;
+  --toolbarbutton-icon-fill: var(--y-text) !important;
+}}
+{text_rule}
+/* minimal: keep tabs + address bar + back/forward/reload/new-tab only */
+#PersonalToolbar, #toolbar-menubar, #sidebar-button, #fxa-toolbar-menu-button,
+#unified-extensions-button, #alltabs-button, #PanelUI-button, #PanelUI-menu-button,
+#hamburger-button, #import-button, #save-to-pocket-button, #library-button,
+#nav-bar-overflow-button, #star-button-box, #picture-in-picture-button,
+#translations-button, #page-action-buttons, .urlbar-go-button,
+#tracking-protection-icon-container, #identity-box, #identity-icon-box,
+#password-notification-icon, #private-browsing-indicator-with-label,
+.private-browsing-indicator-with-label, #reader-mode-button {{
+  display: none !important;
+}}
+#navigator-toolbox, #TabsToolbar, #nav-bar {{ background: var(--y-bg2) !important; color: var(--y-text) !important; }}
+#navigator-toolbox {{ border-bottom: 1px solid var(--y-border) !important; }}
+#TabsToolbar {{ min-height: 34px !important; }}
+#nav-bar {{ min-height: 38px !important; padding-block: 2px !important; }}
+.tabbrowser-tab .tab-background {{ border-radius: 8px !important; margin-block: 2px !important; }}
+.tabbrowser-tab[selected] .tab-background {{ background: var(--y-surface) !important; border: 1px solid {tab_border} !important; }}
+.tabbrowser-tab:not([selected]):hover .tab-background {{ background: var(--y-bg) !important; }}
+.tabbrowser-tab[selected] .tab-label {{ color: var(--y-text) !important; }}
+.tabbrowser-tab:not([selected]) .tab-label {{ color: var(--y-text2) !important; }}
+#urlbar-background, #searchbar {{ background: var(--y-bg) !important; border: 1px solid var(--y-border) !important; border-radius: 8px !important; }}
+#urlbar[focused="true"] > #urlbar-background {{ border-color: {focus_border} !important; box-shadow: 0 0 0 1px {focus_border} !important; }}
+#urlbar-input, .urlbar-input {{ color: var(--y-text) !important; }}
+/* blank address bar text only when unfocused (keeps bar/buttons/background visible) */
+#urlbar-input::placeholder {{ color: transparent !important; opacity: 0 !important; }}
+#urlbar:not([focused="true"]):not([open]) #urlbar-input {{ color: transparent !important; text-shadow: none !important; }}
+#urlbar:is([focused="true"], [open]) #urlbar-input {{ color: var(--y-text) !important; opacity: 1 !important; }}
+#back-button, #forward-button, #reload-button, #stop-button, #stop-reload-button, #new-tab-button, #tabs-newtab-button,
+toolbarbutton.toolbarbutton-1 {{ color: var(--y-text) !important; fill: var(--y-text) !important; }}
+menupopup, panel {{ --panel-background: var(--y-surface) !important; --panel-color: var(--y-text) !important; --panel-border-color: var(--y-border) !important; }}
+tooltip, #default-tooltip, .tooltip {{
+  -moz-appearance: none !important;
+  background-color: var(--y-surface) !important;
+  color: var(--y-text) !important;
+  border: 1px solid var(--y-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background-clip: padding-box !important;
+}}
+"""
+    write(RICE_ROOT/theme/'firefox/userChrome.css', css)
+
+    usercontent = f"""/* yummyfiles firefox content theme: {theme} (generated) */
+/* keep default newtab/home content; only provide optional styling hook */
+"""
+    write(RICE_ROOT/theme/'firefox/userContent.css', usercontent)
+
+    userjs = r"""// yummyfiles firefox theme integration (generated)
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+user_pref("browser.startup.homepage", "about:blank");
+user_pref("browser.startup.page", 1);
+user_pref("browser.newtabpage.enabled", true);
+"""
+    write(RICE_ROOT/theme/'firefox/user.js', userjs)
+
+    # Minimal themed startpage (clean time)
+    startpage = f"""<!DOCTYPE html>
+<html lang=\"en\">
+<head>
+<meta charset=\"utf-8\">
+<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+<title>New Tab</title>
+<style>
+  :root {{
+    --bg: {pal['bg']};
+    --fg: {pal['text']};
+    --dim: {pal.get('text2', pal['text'])};
+    --accent: {pal['accent']};
+    --font: \"JetBrainsMono Nerd Font\", \"JetBrains Mono\", monospace;
+  }}
+  * {{ box-sizing: border-box; }}
+  html, body {{
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--fg);
+    font-family: var(--font);
+  }}
+  body {{
+    display: flex; align-items: center; justify-content: center;
+  }}
+  .wrap {{ text-align: center; padding: 24px; }}
+  .time {{
+    font-size: clamp(56px, 10vw, 112px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--fg);
+  }}
+  .date {{
+    margin-top: 18px;
+    font-size: clamp(12px, 2vw, 16px);
+    letter-spacing: 0.28em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }}
+  .dot {{ color: var(--accent); }}
+</style>
+</head>
+<body>
+  <main class=\"wrap\" aria-label=\"Startpage\">
+    <div class=\"time\" id=\"time\">00:00</div>
+    <div class=\"date\" id=\"date\"></div>
+  </main>
+<script>
+  function pad(n){{ return String(n).padStart(2,'0'); }}
+  function tick(){{
+    const d = new Date();
+    let h = d.getHours();
+    const m = pad(d.getMinutes());
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) h = 12;
+    document.getElementById('time').innerHTML = pad(h) + '<span class=\"dot\">:</span>' + m + ' <span style=\"font-size:0.45em;letter-spacing:0.12em;color:var(--dim)\">' + ampm + '</span>';
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('date').textContent = days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate();
+  }}
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
+"""
+    write(RICE_ROOT/theme/'firefox/startpage.html', startpage)
+
+
+def gen_xsettingsd(theme,d):
+    g=d.get('gtk',{})
+    txt=f"""Net/ThemeName "{g.get('theme_name','Adwaita-dark')}"
+Net/IconThemeName "{g.get('icon_theme','Adwaita')}"
+Gtk/CursorThemeName "{g.get('cursor_theme','default')}"
+Net/EnableEventSounds 1
+EnableInputFeedbackSounds 0
+Xft/Antialias 1
+Xft/Hinting 1
+Xft/HintStyle "hintslight"
+Xft/RGBA "rgb"
+"""
+    write(RICE_ROOT/theme/'xsettingsd/xsettingsd.conf', txt)
+
+def gen_gtkrc2(theme,d):
+    g=d.get('gtk',{})
+    txt=f'''# yummyfiles generated
+gtk-theme-name="{g.get('theme_name','Adwaita-dark')}"
+gtk-icon-theme-name="{g.get('icon_theme','Adwaita')}"
+gtk-font-name="{g.get('font','JetBrainsMono Nerd Font 10')}"
+gtk-cursor-theme-name="{g.get('cursor_theme','default')}"
+gtk-cursor-theme-size=24
+gtk-toolbar-style=GTK_TOOLBAR_ICONS
+gtk-toolbar-icon-size=GTK_ICON_SIZE_LARGE_TOOLBAR
+gtk-button-images=0
+gtk-menu-images=0
+gtk-enable-event-sounds=1
+gtk-enable-input-feedback-sounds=0
+gtk-xft-antialias=1
+gtk-xft-hinting=1
+gtk-xft-hintstyle="hintslight"
+gtk-xft-rgba="rgb"
+'''
+    write(RICE_ROOT/theme/'gtk/gtkrc-2.0', txt)
+
+def main():
+    themes = sys.argv[1:] or [p.name for p in THEME_ROOT.iterdir() if p.is_dir() and (p/'theme.json').exists()]
+    experience_data=json.loads(EXPERIENCE_FILE.read_text(encoding='utf-8'))
+    if experience_data.get('version') != 1 or not isinstance(experience_data.get('themes'),dict):
+        raise SystemExit(f'invalid theme experience file: {EXPERIENCE_FILE}')
+    experiences=experience_data['themes']
+    for t in themes:
+        d=load(t)
+        experience=experiences.get(t)
+        if experience is None:
+            raise SystemExit(f'missing theme experience metadata for {t}')
+        gen_gtk(t,d)
+        gen_hyprlock(t,d)
+        gen_hyprpaper(t,d)
+        gen_btop(t,d)
+        gen_cava(t,d)
+        gen_qt(t,d)
+        gen_kvantum(t,d)
+        gen_xsettingsd(t,d)
+        gen_gtkrc2(t,d)
+        gen_vscode(t,d)
+        gen_spicetify(t,d)
+        gen_firefox(t,d)
+        gen_rofi(t,d)
+        gen_notification_center(t,d,experience)
+        gen_fastfetch(t,d,experience)
+        gen_waybar(t,d,experience)
+        print('generated',t)
+
+if __name__=='__main__':
+    main()

@@ -1,2 +1,5 @@
 name: RedBlack
-desc: RedBlack rice for Hyprland
+id: redblack
+status: integrated
+source: ../themes/rices/redblack
+desc: Pure black backgrounds with red accents

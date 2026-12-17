@@ -1,0 +1,45 @@
+{
+  "id": "deadpool",
+  "name": "Deadpool",
+  "description": "Deadpool-inspired black-and-red palette with bright silver accents",
+  "palette": {
+    "bg": "#080808",
+    "bg2": "#120d0e",
+    "surface": "#201416",
+    "surface2": "#2b1b1e",
+    "text": "#f4f1f1",
+    "text2": "#bbb3b4",
+    "accent": "#e31b2f",
+    "accent2": "#aeb4bb",
+    "border": "#513137",
+    "selection": "#351014",
+    "error": "#ff3347",
+    "warning": "#c5c9ce",
+    "success": "#9ba6af"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "deadpool",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#e31b2f",
+  "background": "#080808",
+  "foreground": "#f4f1f1"
+}

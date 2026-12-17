@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIG="$HOME/.config"
+RICE_ROOT="$CONFIG/rices"
+THEME_ROOT="$CONFIG/yummyfiles/themes"
+SCRIPT_ROOT="$CONFIG/scripts"
+STATE_FILE="$HOME/.local/state/rice/current"
+EXPERIENCE_SOURCE="$ROOT/themes/theme-experiences.json"
+EXPERIENCE_TARGET="$CONFIG/yummyfiles/theme-experiences.json"
+
+fail() {
+	printf 'error: %s\n' "$*" >&2
+	exit 1
+}
+
+for tool in python3 rofi makoctl fastfetch; do
+	command -v "$tool" >/dev/null 2>&1 || fail "$tool is required; install it with your system package manager first"
+done
+
+[[ -d "$RICE_ROOT" ]] || fail "the installed theme engine was not found at $RICE_ROOT"
+[[ -d "$THEME_ROOT" ]] || fail "theme manifests were not found at $THEME_ROOT"
+[[ -x "$CONFIG/scripts/switch-rice" ]] || fail "switch-rice is missing from $CONFIG/scripts"
+[[ -f "$EXPERIENCE_SOURCE" ]] || fail "theme experience metadata is missing from the repository"
+[[ -f "$STATE_FILE" ]] || fail "no active theme is recorded in $STATE_FILE; select a theme before installing"
+
+CURRENT="$(<"$STATE_FILE")"
+[[ -n "$CURRENT" && -f "$RICE_ROOT/$CURRENT/hypr/hyprland.lua" ]] || fail "the recorded active theme '$CURRENT' is not installed"
+makoctl list -j >/dev/null 2>&1 || fail "Mako is not responding; start Mako before installing the notification center"
+
+python3 - "$RICE_ROOT" "$THEME_ROOT" "$EXPERIENCE_SOURCE" <<'PY'
+import json
+import pathlib
+import sys
+
+rice_root, theme_root, experience_file = map(pathlib.Path, sys.argv[1:])
+metadata = json.loads(experience_file.read_text(encoding="utf-8"))
+experiences = metadata.get("themes", {})
+profiles = sorted(path.parents[1].name for path in rice_root.glob("*/hypr/hyprland.lua"))
+if not profiles:
+    raise SystemExit("no Hyprland theme profiles were found")
+missing = [
+    theme for theme in profiles
+    if not (theme_root / theme / "theme.json").is_file() or theme not in experiences
+]
+if missing:
+    raise SystemExit("missing theme manifest or experience metadata for: " + ", ".join(missing))
+print(f"Found {len(profiles)} installed themes with matching manifests and experience profiles.")
+PY
+
+STAMP="$(date '+%Y%m%d-%H%M%S')"
+BACKUP="$CONFIG/yummyfiles/backups/desktop-experience-$STAMP"
+[[ ! -e "$BACKUP" ]] || BACKUP="$BACKUP-$$"
+mkdir -m 700 -p "$BACKUP"
+
+backup_if_present() {
+	local source="$1" relative target
+	[[ -e "$source" || -L "$source" ]] || return 0
+	relative="${source#"$CONFIG/"}"
+	target="$BACKUP/config/$relative"
+	mkdir -p "$(dirname "$target")"
+	cp -a "$source" "$target"
+}
+
+for path in \
+	"$SCRIPT_ROOT/rice-common.sh" \
+	"$SCRIPT_ROOT/theme-generate" \
+	"$SCRIPT_ROOT/notification-center" \
+	"$SCRIPT_ROOT/apply-theme-experiences.py" \
+	"$EXPERIENCE_TARGET" \
+	"$CONFIG/fastfetch/config.jsonc" \
+	"$CONFIG/rofi/notification-center.rasi"; do
+	backup_if_present "$path"
+done
+
+for path in \
+	"$RICE_ROOT"/*/fastfetch/config.jsonc \
+	"$RICE_ROOT"/*/rofi/notification-center.rasi \
+	"$RICE_ROOT/blackglass/waybar/config.jsonc" \
+	"$RICE_ROOT/blackglass/waybar/style.css" \
+	"$RICE_ROOT/catppuccin/waybar/config.jsonc" \
+	"$RICE_ROOT/catppuccin/waybar/style.css"; do
+	backup_if_present "$path"
+done
+
+mkdir -p "$SCRIPT_ROOT" "$(dirname "$EXPERIENCE_TARGET")"
+install -m 0644 "$ROOT/scripts/rice-common.sh" "$SCRIPT_ROOT/rice-common.sh"
+install -m 0755 "$ROOT/scripts/theme-generate" "$SCRIPT_ROOT/theme-generate"
+install -m 0755 "$ROOT/scripts/notification-center" "$SCRIPT_ROOT/notification-center"
+install -m 0755 "$ROOT/scripts/apply-theme-experiences.py" "$SCRIPT_ROOT/apply-theme-experiences.py"
+install -m 0644 "$EXPERIENCE_SOURCE" "$EXPERIENCE_TARGET"
+
+"$SCRIPT_ROOT/apply-theme-experiences.py" \
+	--rice-root "$RICE_ROOT" \
+	--experience-file "$EXPERIENCE_TARGET" \
+	--backup-dir "$BACKUP/config/rices"
+"$SCRIPT_ROOT/theme-generate"
+
+# Refresh the active links before reloading so newly added generated files are
+# linked even when the selected theme is already active.
+bash -c '. "$1"; apply_rice "$2"' _ "$SCRIPT_ROOT/rice-common.sh" "$CURRENT"
+"$SCRIPT_ROOT/switch-rice" "$CURRENT"
+
+printf 'YummyRice desktop experience upgrade installed for %s.\n' "$CURRENT"
+printf 'Backup: %s\n' "$BACKUP"

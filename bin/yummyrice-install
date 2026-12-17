@@ -1,0 +1,547 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+ORIGINAL_HOME="$HOME"
+TARGET_HOME="${YUMMYRICE_TARGET_HOME:-$HOME}"
+STAGING_HOME=0
+[[ "$TARGET_HOME" == "$ORIGINAL_HOME" ]] || STAGING_HOME=1
+DATA_HOME="${XDG_DATA_HOME:-$TARGET_HOME/.local/share}"
+STATE_HOME="${XDG_STATE_HOME:-$TARGET_HOME/.local/state}"
+INSTALL_ROOT="$DATA_HOME/yummyrice/repo"
+CONFIG_ROOT="$TARGET_HOME/.config"
+RICE_ROOT="$CONFIG_ROOT/rices"
+PALETTE_ROOT="$CONFIG_ROOT/yummyfiles/themes"
+SCRIPT_ROOT="$CONFIG_ROOT/scripts"
+EXPERIENCE_SOURCE="$ROOT/themes/theme-experiences.json"
+EXPERIENCE_TARGET="$CONFIG_ROOT/yummyfiles/theme-experiences.json"
+STAMP="$(date '+%Y%m%d-%H%M%S')-$$"
+BACKUP_ROOT="$STATE_HOME/yummyrice/backups/install-$STAMP"
+YES=0
+DRY_RUN=0
+SKIP_PACKAGES=0
+WITH_OPTIONAL=0
+NO_ACTIVATE=0
+REPLACE_WALLPAPERS=0
+CONFLICT_POLICY=""
+SELECTED_THEME=""
+ACTIVATE_PROMPTED=0
+TEMP_ROOT=""
+
+usage() {
+	cat <<'EOF'
+Usage: install-yummyrice [options]
+
+Options:
+  --yes                    Non-interactive; install packages and back up conflicts.
+  --theme ID               Select the theme to activate (default: current or blackglass).
+  --conflicts backup|abort Choose whether to back up and replace conflicting files.
+  --replace-wallpapers     Replace existing wallpaper files after backing them up.
+  --with-optional          Also install optional Arch packages (ffmpeg, Flatpak, etc.).
+  --skip-packages          Do not install packages; missing requirements still fail.
+  --no-activate            Install files but do not switch the active theme.
+  --dry-run                Report changes without installing or modifying files.
+  --help                   Show this help.
+
+The hidden --target-home option is reserved for isolated installer tests.
+EOF
+}
+
+fail() {
+	printf 'error: %s\n' "$*" >&2
+	exit 1
+}
+
+cleanup() {
+	if [[ -n "$TEMP_ROOT" && -d "$TEMP_ROOT" ]]; then
+		rm -rf -- "$TEMP_ROOT"
+	fi
+}
+trap cleanup EXIT
+
+confirm() {
+	local prompt="$1" answer
+	if (( YES )); then
+		return 0
+	fi
+	[[ -t 0 ]] || fail "$prompt; rerun with --yes or pass the corresponding explicit option"
+	read -r -p "$prompt [Y/n] " answer
+	[[ -z "$answer" || "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]
+}
+
+run_as_root() {
+	if (( EUID == 0 )); then
+		"$@"
+	elif command -v sudo >/dev/null 2>&1; then
+		sudo "$@"
+	elif command -v doas >/dev/null 2>&1; then
+		doas "$@"
+	else
+		fail "run as root or install sudo/doas to install system packages"
+	fi
+}
+
+source_preflight() {
+	python3 - "$ROOT" <<'PY'
+import json
+import pathlib
+import re
+import sys
+
+root = pathlib.Path(sys.argv[1])
+rice_root = root / "themes/rices"
+palette_root = root / "themes/palettes"
+experience_path = root / "themes/theme-experiences.json"
+experiences = json.loads(experience_path.read_text(encoding="utf-8")).get("themes", {})
+rice_names = sorted(path.name for path in rice_root.iterdir() if path.is_dir())
+palette_names = sorted(path.name for path in palette_root.iterdir() if path.is_dir() and (path / "theme.json").is_file())
+if not rice_names or rice_names != palette_names or set(rice_names) != set(experiences):
+    raise SystemExit("theme profiles, palette manifests, and experience metadata must contain the same themes")
+required = (
+    "hypr/hyprland.lua", "wallpaper/wallpaper.png", "waybar/config.jsonc",
+    "waybar/style.css", "kitty/kitty.conf", "rofi/config.rasi",
+    "rofi/notification-center.rasi", "fastfetch/config.jsonc", "mako/config",
+)
+for name in rice_names:
+    directory = rice_root / name
+    for relative in required:
+        if not (directory / relative).is_file():
+            raise SystemExit(f"{name}: required repository file is missing: {relative}")
+    json.loads((palette_root / name / "theme.json").read_text(encoding="utf-8"))
+    profile = (directory / "hypr/hyprland.lua").read_text(encoding="utf-8")
+    if re.search(r"/home/[^/]+/", profile):
+        raise SystemExit(f"{name}: theme profile contains a machine-specific home path")
+print(f"Repository preflight passed for {len(rice_names)} complete themes.")
+PY
+}
+
+install_source_snapshot() {
+	local data_parent source_stage old_backup
+	(( STAGING_HOME || DRY_RUN )) && return 0
+	[[ "$ROOT" == "$INSTALL_ROOT" ]] && return 0
+	data_parent="$(dirname "$INSTALL_ROOT")"
+	mkdir -p "$data_parent"
+	TEMP_ROOT="$(mktemp -d "$data_parent/.source-stage.XXXXXX")"
+	tar -C "$ROOT" --exclude=.git --exclude=.copilot -cf - . | tar -C "$TEMP_ROOT" -xf -
+	[[ -x "$TEMP_ROOT/bin/yummyrice-install" ]] || fail "staged source tree is incomplete"
+	if [[ -e "$INSTALL_ROOT" || -L "$INSTALL_ROOT" ]]; then
+		mkdir -p "$BACKUP_ROOT/source"
+		old_backup="$BACKUP_ROOT/source/repo"
+		[[ ! -e "$old_backup" ]] || fail "source backup already exists: $old_backup"
+		mv "$INSTALL_ROOT" "$old_backup"
+	fi
+	mv "$TEMP_ROOT" "$INSTALL_ROOT"
+	TEMP_ROOT=""
+	exec "$INSTALL_ROOT/bin/yummyrice-install" "$@"
+}
+
+parse_args() {
+	while (($#)); do
+		case "$1" in
+			--yes|-y) YES=1 ;;
+			--dry-run) DRY_RUN=1 ;;
+			--skip-packages) SKIP_PACKAGES=1 ;;
+			--with-optional) WITH_OPTIONAL=1 ;;
+			--no-activate) NO_ACTIVATE=1 ;;
+			--replace-wallpapers) REPLACE_WALLPAPERS=1 ;;
+			--theme)
+				(($# >= 2)) || fail "--theme requires a theme ID"
+				SELECTED_THEME="$2"; shift ;;
+			--conflicts)
+				(($# >= 2)) || fail "--conflicts requires backup or abort"
+				[[ "$2" == backup || "$2" == abort ]] || fail "--conflicts must be backup or abort"
+				CONFLICT_POLICY="$2"; shift ;;
+			--target-home)
+				(($# >= 2)) || fail "--target-home requires a directory"
+				TARGET_HOME="$(realpath -m "$2")"
+				STAGING_HOME=1; shift ;;
+			--help|-h) usage; exit 0 ;;
+			--desktop-upgrade) SKIP_PACKAGES=1 ;;
+			*) fail "unknown option: $1 (use --help)" ;;
+		esac
+		shift
+	done
+}
+
+load_package_list() {
+	local file="$1" line
+	while IFS= read -r line || [[ -n "$line" ]]; do
+		line="${line%%#*}"
+		line="${line//[[:space:]]/}"
+		[[ -n "$line" ]] && printf '%s\n' "$line"
+	done < "$file"
+}
+
+check_platform() {
+	[[ -r /etc/os-release ]] || fail "cannot identify the operating system"
+	# shellcheck disable=SC1091
+	. /etc/os-release
+	[[ "${ID:-}" == arch || " ${ID_LIKE:-} " == *" arch "* ]] || fail "YummyRice's installer currently supports Arch Linux only"
+	command -v pacman >/dev/null 2>&1 || fail "pacman is required on supported Arch systems"
+}
+
+missing_packages() {
+	local package
+	local -a packages=()
+	mapfile -t packages < <(load_package_list "$ROOT/packages/arch-required.txt")
+	if (( WITH_OPTIONAL )); then
+		mapfile -t packages < <(printf '%s\n' "${packages[@]}" "$(load_package_list "$ROOT/packages/arch-optional.txt")")
+	fi
+	for package in "${packages[@]}"; do
+		pacman -Q "$package" >/dev/null 2>&1 || printf '%s\n' "$package"
+	done
+}
+
+install_missing_packages() {
+	local -a missing=()
+	if (( STAGING_HOME )); then
+		printf 'Package installation skipped for isolated target-home validation.\n'
+		return 0
+	fi
+	mapfile -t missing < <(missing_packages)
+	if ((${#missing[@]} == 0)); then
+		printf 'All requested Arch packages are already installed.\n'
+		return 0
+	fi
+	printf 'Packages to install: %s\n' "${missing[*]}"
+	if (( DRY_RUN )); then
+		return 0
+	fi
+	if (( SKIP_PACKAGES )); then
+		fail "required packages are missing; install them with pacman or omit --skip-packages"
+	fi
+	confirm "Install the missing packages with pacman?"
+	if (( YES )); then
+		run_as_root pacman -S --needed --noconfirm "${missing[@]}"
+	else
+		run_as_root pacman -S --needed "${missing[@]}"
+	fi
+}
+
+check_hyprland_version() {
+	local installed version comparison
+	command -v hyprland >/dev/null 2>&1 || fail "Hyprland is not installed; install the required packages first"
+	installed="$(pacman -Q hyprland 2>/dev/null | awk '{print $2}' || true)"
+	[[ -n "$installed" ]] || return 0
+	if command -v vercmp >/dev/null 2>&1; then
+		comparison="$(vercmp "$installed" 0.56.0)"
+		(( comparison >= 0 )) || fail "Hyprland 0.56.0 or newer is required for the bundled Lua configuration (found $installed)"
+	fi
+	version="${installed%%-*}"
+	printf 'Detected Hyprland %s.\n' "$version"
+}
+
+declare -a CONFLICTS=()
+declare -a EXISTING_THEMES=()
+declare -A SEEN_CONFLICTS=()
+
+add_conflict() {
+	local path="$1"
+	if [[ -z "${SEEN_CONFLICTS[$path]:-}" ]]; then
+		CONFLICTS+=("$path")
+		SEEN_CONFLICTS["$path"]=1
+	fi
+}
+
+scan_tree_conflicts() {
+	local source="$1" destination="$2" file relative target
+	while IFS= read -r -d '' file; do
+		relative="${file#"$source"/}"
+		target="$destination/$relative"
+		[[ -e "$target" || -L "$target" ]] || continue
+		if [[ "$relative" == */wallpaper/wallpaper.png && ! $REPLACE_WALLPAPERS -eq 1 ]]; then
+			continue
+		fi
+		if [[ -d "$target" && ! -L "$target" ]] || ! cmp -s "$file" "$target"; then
+			add_conflict "$target"
+		fi
+	done < <(find "$source" -type f -print0)
+}
+
+scan_conflicts() {
+	scan_tree_conflicts "$ROOT/themes/rices" "$RICE_ROOT"
+	scan_tree_conflicts "$ROOT/themes/palettes" "$PALETTE_ROOT"
+	scan_tree_conflicts "$ROOT/scripts" "$SCRIPT_ROOT"
+	if [[ -e "$EXPERIENCE_TARGET" || -L "$EXPERIENCE_TARGET" ]]; then
+		! cmp -s "$EXPERIENCE_SOURCE" "$EXPERIENCE_TARGET" && add_conflict "$EXPERIENCE_TARGET"
+	fi
+	for file in "$RICE_ROOT"/*/hypr/hyprpaper.conf "$RICE_ROOT"/*/hyprlock/hyprlock.conf; do
+		if [[ -e "$file" || -L "$file" ]]; then
+			add_conflict "$file"
+		fi
+	done
+	for directory in "$RICE_ROOT"/*/; do
+		if [[ -d "$directory" ]]; then
+			EXISTING_THEMES+=("${directory%/}")
+		fi
+	done
+}
+
+choose_conflict_policy() {
+	((${#CONFLICTS[@]} == 0)) && return 0
+	printf 'Existing YummyRice paths differ from the repository (%d conflicts):\n' "${#CONFLICTS[@]}"
+	printf '  %s\n' "${CONFLICTS[@]:0:8}"
+	((${#CONFLICTS[@]} <= 8)) || printf '  ... and %d more\n' "$((${#CONFLICTS[@]} - 8))"
+	if [[ -n "$CONFLICT_POLICY" ]]; then
+		[[ "$CONFLICT_POLICY" == backup ]] || fail "configuration conflicts found; no files were changed"
+		return 0
+	fi
+	if (( YES )); then
+		CONFLICT_POLICY=backup
+		return 0
+	fi
+	[[ -t 0 ]] || fail "configuration conflicts found; use --conflicts backup or --conflicts abort"
+	local answer
+	read -r -p "Back up these files and replace them? [B]ackup/replace, [A]bort [B]: " answer
+	case "${answer,,}" in
+		""|b|backup) CONFLICT_POLICY=backup ;;
+		a|abort) fail "installation cancelled; no files were changed" ;;
+		*) fail "choose backup or abort" ;;
+	esac
+}
+
+ensure_backup_root() {
+	[[ -d "$BACKUP_ROOT" ]] || mkdir -m 700 -p "$BACKUP_ROOT"
+}
+
+backup_target() {
+	local target="$1" relative backup
+	[[ -e "$target" || -L "$target" ]] || return 0
+	if [[ "$target" == "$TARGET_HOME/"* ]]; then
+		relative="${target#"$TARGET_HOME"/}"
+	else
+		relative="external/${target#/}"
+	fi
+	backup="$BACKUP_ROOT/$relative"
+	[[ -e "$backup" || -L "$backup" ]] && return 0
+	ensure_backup_root
+	mkdir -p "$(dirname "$backup")"
+	cp -a "$target" "$backup"
+}
+
+copy_tree() {
+	local source="$1" destination="$2" file relative target temp
+	while IFS= read -r -d '' file; do
+		relative="${file#"$source"/}"
+		target="$destination/$relative"
+		if [[ "$relative" == */wallpaper/wallpaper.png && -e "$target" && ! $REPLACE_WALLPAPERS -eq 1 ]]; then
+			printf 'Preserving existing wallpaper: %s\n' "$target"
+			continue
+		fi
+		if [[ -d "$target" && ! -L "$target" ]]; then
+			backup_target "$target"
+			rm -rf -- "$target"
+		elif [[ -e "$target" || -L "$target" ]]; then
+			if cmp -s "$file" "$target"; then
+				continue
+			fi
+			backup_target "$target"
+		fi
+		mkdir -p "$(dirname "$target")"
+		temp="$target.yummyrice-tmp-$$"
+		cp -a "$file" "$temp"
+		mv -f "$temp" "$target"
+	done < <(find "$source" -type f -print0)
+}
+
+install_file() {
+	local source="$1" target="$2" temp
+	if [[ -e "$target" || -L "$target" ]]; then
+		if cmp -s "$source" "$target"; then
+			return 0
+		fi
+		backup_target "$target"
+	fi
+	mkdir -p "$(dirname "$target")"
+	temp="$target.yummyrice-tmp-$$"
+	cp -a "$source" "$temp"
+	mv -f "$temp" "$target"
+}
+
+run_as_target_home() {
+	HOME="$TARGET_HOME" "$@"
+}
+
+choose_theme() {
+	local state_file="$TARGET_HOME/.local/state/rice/current" current
+	current=""
+	[[ ! -f "$state_file" ]] || current="$(<"$state_file")"
+	if [[ -z "$SELECTED_THEME" ]]; then
+		if [[ -n "$current" && -d "$ROOT/themes/rices/$current" ]]; then
+			SELECTED_THEME="$current"
+		else
+			SELECTED_THEME="blackglass"
+		fi
+	fi
+	[[ -d "$ROOT/themes/rices/$SELECTED_THEME" ]] || fail "unknown theme: $SELECTED_THEME"
+	if (( ! YES )) && [[ -t 0 ]] && [[ -z "$current" ]] && [[ -z "${YUMMYRICE_THEME:-}" ]]; then
+		printf 'Available themes:'
+		find "$ROOT/themes/rices" -mindepth 1 -maxdepth 1 -type d -printf ' %f'
+		printf '\n'
+		local answer
+		read -r -p "Theme to activate [$SELECTED_THEME]: " answer
+		[[ -z "$answer" ]] || SELECTED_THEME="$answer"
+		[[ -d "$ROOT/themes/rices/$SELECTED_THEME" ]] || fail "unknown theme: $SELECTED_THEME"
+	fi
+	printf 'Selected theme: %s\n' "$SELECTED_THEME"
+}
+
+install_launchers() {
+	local local_bin="$TARGET_HOME/.local/bin" system_bin="/usr/local/bin" i source destination marker temp
+	local -a sources=(
+		"$ROOT/install-yummyrice"
+		"$ROOT/bin/uninstall-yummyrice"
+		"$ROOT/bin/dotfiles-setup"
+	)
+	local -a destinations=(
+		"$local_bin/install-yummyrice"
+		"$local_bin/uninstall-yummyrice"
+		"$local_bin/dotfiles-setup"
+	)
+	local -a markers=(
+		"YummyRice installer bootstrap"
+		"YummyRice uninstaller"
+		"YummyRice theme helper"
+	)
+	mkdir -p "$local_bin"
+	for i in "${!sources[@]}"; do
+		source="${sources[$i]}"
+		destination="${destinations[$i]}"
+		marker="${markers[$i]}"
+		if [[ -e "$destination" ]] && ! grep -Fq "$marker" "$destination" 2>/dev/null; then
+			printf 'Preserving existing command: %s\n' "$destination"
+			continue
+		fi
+		install -m 0755 "$source" "$destination"
+	done
+	if (( STAGING_HOME )); then
+		return 0
+	fi
+	if (( EUID != 0 )) && ! command -v sudo >/dev/null 2>&1 && ! command -v doas >/dev/null 2>&1; then
+		printf 'Skipping /usr/local/bin launchers; commands are available in %s/.local/bin.\n' "$TARGET_HOME"
+		return 0
+	fi
+	destinations=(
+		"$system_bin/install-yummyrice"
+		"$system_bin/uninstall-yummyrice"
+		"$system_bin/dotfiles-setup"
+	)
+	for i in "${!sources[@]}"; do
+		source="${sources[$i]}"
+		destination="${destinations[$i]}"
+		marker="${markers[$i]}"
+		if [[ -e "$destination" ]] && ! grep -Fq "$marker" "$destination" 2>/dev/null; then
+			printf 'Preserving existing command: %s\n' "$destination"
+			continue
+		fi
+		if [[ -e "$destination" ]] && cmp -s "$source" "$destination"; then
+			continue
+		fi
+		if [[ -e "$destination" ]]; then
+			backup_target "$destination"
+		fi
+		temp="$TARGET_HOME/.local/state/yummyrice/.launcher-$$"
+		mkdir -p "$(dirname "$temp")"
+		install -m 0755 "$source" "$temp"
+		run_as_root install -m 0755 "$temp" "$destination"
+		rm -f "$temp"
+	done
+}
+
+parse_args "$@"
+
+if (( STAGING_HOME )) && [[ "$TARGET_HOME" == "$ORIGINAL_HOME" ]]; then
+	fail "--target-home must differ from the current home directory"
+fi
+if (( STAGING_HOME )); then
+	DATA_HOME="$TARGET_HOME/.local/share"
+	STATE_HOME="$TARGET_HOME/.local/state"
+else
+	DATA_HOME="${XDG_DATA_HOME:-$TARGET_HOME/.local/share}"
+	STATE_HOME="${XDG_STATE_HOME:-$TARGET_HOME/.local/state}"
+fi
+INSTALL_ROOT="$DATA_HOME/yummyrice/repo"
+CONFIG_ROOT="$TARGET_HOME/.config"
+RICE_ROOT="$CONFIG_ROOT/rices"
+PALETTE_ROOT="$CONFIG_ROOT/yummyfiles/themes"
+SCRIPT_ROOT="$CONFIG_ROOT/scripts"
+EXPERIENCE_TARGET="$CONFIG_ROOT/yummyfiles/theme-experiences.json"
+BACKUP_ROOT="$STATE_HOME/yummyrice/backups/install-$STAMP"
+
+[[ -d "$ROOT/themes/rices" && -d "$ROOT/themes/palettes" ]] || fail "run the installer from a complete YummyRice source tree"
+source_preflight
+
+if (( ! STAGING_HOME )); then
+	check_platform
+	install_source_snapshot "$@"
+else
+	printf 'Using isolated target home for installer validation.\n'
+fi
+
+choose_theme
+scan_conflicts
+choose_conflict_policy
+
+if (( DRY_RUN )); then
+	printf 'Dry run: would install %s themes under %s, then activate %s%s.\n' \
+		"$(find "$ROOT/themes/rices" -mindepth 1 -maxdepth 1 -type d | wc -l)" \
+		"$TARGET_HOME/.config" "$SELECTED_THEME" \
+		"$([[ $NO_ACTIVATE -eq 1 || $STAGING_HOME -eq 1 ]] && printf ' without switching the live desktop' || true)"
+	mapfile -t missing < <(missing_packages)
+	((${#missing[@]} == 0)) || printf 'Missing packages: %s\n' "${missing[*]}"
+	exit 0
+fi
+
+if (( ! STAGING_HOME )); then
+	install_missing_packages
+	check_hyprland_version
+else
+	install_missing_packages
+fi
+
+for theme_dir in "${EXISTING_THEMES[@]}"; do
+	backup_target "$theme_dir"
+done
+
+copy_tree "$ROOT/themes/rices" "$RICE_ROOT"
+copy_tree "$ROOT/themes/palettes" "$PALETTE_ROOT"
+copy_tree "$ROOT/scripts" "$SCRIPT_ROOT"
+install_file "$EXPERIENCE_SOURCE" "$EXPERIENCE_TARGET"
+
+run_as_target_home "$SCRIPT_ROOT/generate-wallpapers.py" \
+	--rice-root "$RICE_ROOT" --theme-root "$PALETTE_ROOT"
+run_as_target_home "$SCRIPT_ROOT/apply-theme-experiences.py" \
+	--rice-root "$RICE_ROOT" \
+	--experience-file "$EXPERIENCE_TARGET" \
+	--backup-dir "$BACKUP_ROOT/generated-profile-backups"
+run_as_target_home "$SCRIPT_ROOT/theme-generate"
+
+for theme_dir in "$RICE_ROOT"/*/; do
+	theme="${theme_dir%/}"
+	theme="${theme##*/}"
+	run_as_target_home bash -c '. "$HOME/.config/scripts/rice-common.sh"; validate_rice "$1"' _ "$theme" \
+		|| fail "$theme failed configuration validation; it was not activated"
+done
+
+if (( ! STAGING_HOME && ! NO_ACTIVATE )); then
+	if command -v hyprctl >/dev/null 2>&1 && hyprctl -j monitors >/dev/null 2>&1; then
+		run_as_target_home "$SCRIPT_ROOT/switch-rice" "$SELECTED_THEME"
+	else
+		run_as_target_home bash -c '. "$HOME/.config/scripts/rice-common.sh"; apply_rice "$1"' _ "$SELECTED_THEME"
+		printf 'No running Hyprland session detected; the selected theme will apply at next login.\n'
+	fi
+fi
+
+install_launchers
+
+printf 'YummyRice installed: %s themes, active selection %s.\n' \
+	"$(find "$RICE_ROOT" -mindepth 1 -maxdepth 1 -type d | wc -l)" "$SELECTED_THEME"
+if [[ -d "$BACKUP_ROOT" ]]; then
+	printf 'Backups: %s\n' "$BACKUP_ROOT"
+fi
+if (( STAGING_HOME )); then
+	printf 'Staged target: %s\n' "$TARGET_HOME"
+else
+	printf 'Run install-yummyrice --update to refresh the source and reinstall.\n'
+	printf 'Log out and back into Hyprland if it was installed or upgraded during setup.\n'
+fi

@@ -1,0 +1,21 @@
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    display-drun: "APPS";
+    display-run: "RUN";
+    display-window: "WIN";
+    drun-display-format: "{name}";
+    font: "JetBrainsMono Nerd Font 11";
+}
+* { bg:#14181e; bg-alt:#1d232b; surface:#272f39; fg:#e6eaee; fg-muted:#aab4bf; accent:#d93446; background-color:transparent; text-color:@fg; }
+window { location:center; anchor:center; width:620px; background-color:@bg; border:2px solid; border-color:#4a5663; border-radius:14px; padding:0; }
+mainbox { padding:20px; spacing:14px; background-color:transparent; children:[inputbar,listview]; }
+inputbar { padding:12px 14px; spacing:10px; background-color:@bg-alt; border:1px solid; border-color:#4a5663; border-radius:10px; children:[prompt,entry]; }
+prompt { background-color:transparent; color:@accent; font:"JetBrainsMono Nerd Font Bold 11"; }
+entry { background-color:transparent; text-color:@fg; placeholder:"search..."; placeholder-color:@fg-muted; }
+listview { lines:8; columns:1; fixed-height:true; spacing:4px; scrollbar:false; background-color:transparent; }
+element { padding:10px 12px; spacing:10px; border-radius:10px; background-color:transparent; text-color:@fg; }
+element normal.normal, element alternate.normal { background-color:transparent; text-color:@fg; }
+element selected.normal { background-color:@surface; text-color:#e6eaee; border:1px solid; border-color:#d93446; }
+element-icon { size:20px; background-color:transparent; }
+element-text { background-color:transparent; text-color:inherit; vertical-align:0.5; highlight:bold #398bd2; }

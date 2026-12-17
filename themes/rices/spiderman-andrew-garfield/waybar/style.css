@@ -1,0 +1,34 @@
+/* Andrew Garfield :: muted midnight blue, crimson focus, steel info */
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar { background: #091326; color: #f2f6ff; }
+#custom-brand {
+  color: #ff2340;
+  padding: 0 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+#workspaces { padding: 0 6px; }
+#workspaces button {
+  padding: 0 8px; margin: 0;   color: #315786; background: transparent;
+}
+#workspaces button.active {
+  color: #f2f6ff;
+  box-shadow: inset 0 -2px 0 #ff2340;
+}
+#workspaces button:hover { color: #f2f6ff; background: #183054; }
+#window { color: #a9c0e8; padding: 0 12px; }
+#pulseaudio, #network, #clock { padding: 0 12px; color: #a9c0e8; }
+#pulseaudio.muted, #network.disconnected { color: #315786; }
+#network { color: #1687ff; }
+#clock { color: #f2f6ff; }
+#custom-power { color: #ff2340; padding: 0 14px 0 10px; font-size: 14px; }
+#custom-power:hover { color: #ff4055; }

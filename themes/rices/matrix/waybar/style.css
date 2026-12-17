@@ -1,0 +1,39 @@
+/* matrix :: terminal, black/green, no boxes */
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar { background: #000000; color: #00c853; }
+#custom-brand {
+  color: #00ff41;
+  padding: 0 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+#workspaces { padding: 0 6px; }
+#workspaces button {
+  padding: 0 7px;
+  margin: 0;
+  color: #1f6b35;
+  background: transparent;
+}
+#workspaces button.active {
+  color: #00ff41;
+  box-shadow: inset 0 -2px 0 #00ff41;
+}
+#workspaces button:hover { color: #7dff9a; background: #041008; }
+#window { color: #4caf6a; padding: 0 12px; }
+#network, #pulseaudio, #clock {
+  padding: 0 12px;
+  color: #00c853;
+}
+#pulseaudio.muted, #network.disconnected { color: #2f6a42; }
+#clock { color: #00ff41; }
+#custom-power { color: #00ff41; padding: 0 12px 0 8px; font-size: 14px; }
+#custom-power:hover { color: #7dff9a; }

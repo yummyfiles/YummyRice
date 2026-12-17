@@ -1,0 +1,45 @@
+{
+  "id": "spiderman-tom-holland",
+  "name": "Tom Holland Upgraded Suit",
+  "description": "Upgraded Suit palette in red, black, and white",
+  "palette": {
+    "bg": "#0b0b0d",
+    "bg2": "#151518",
+    "surface": "#202024",
+    "surface2": "#2d2d32",
+    "text": "#f5f5f6",
+    "text2": "#c0c0c5",
+    "accent": "#e32636",
+    "accent2": "#f1f1f3",
+    "border": "#46464d",
+    "selection": "#35171c",
+    "error": "#ff3545",
+    "warning": "#d8d8dc",
+    "success": "#bfc0c5"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "spiderman-tom-holland",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#e32636",
+  "background": "#0b0b0d",
+  "foreground": "#f5f5f6"
+}

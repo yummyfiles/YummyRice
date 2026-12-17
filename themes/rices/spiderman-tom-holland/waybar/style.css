@@ -1,0 +1,34 @@
+/* Tom Holland :: midnight navy, classic red focus, bright blue info */
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar { background: #0b0b0d; color: #f5f5f6; }
+#custom-brand {
+  color: #e32636;
+  padding: 0 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+#workspaces { padding: 0 6px; }
+#workspaces button {
+  padding: 0 8px; margin: 0;   color: #46464d; background: transparent;
+}
+#workspaces button.active {
+  color: #f5f5f6;
+  box-shadow: inset 0 -2px 0 #e32636;
+}
+#workspaces button:hover { color: #f5f5f6; background: #202024; }
+#window { color: #c0c0c5; padding: 0 12px; }
+#pulseaudio, #network, #clock { padding: 0 12px; color: #c0c0c5; }
+#pulseaudio.muted, #network.disconnected { color: #46464d; }
+#network { color: #f1f1f3; }
+#clock { color: #f5f5f6; }
+#custom-power { color: #e32636; padding: 0 14px 0 10px; font-size: 14px; }
+#custom-power:hover { color: #ff3545; }

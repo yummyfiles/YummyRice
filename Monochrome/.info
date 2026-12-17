@@ -1,2 +1,5 @@
 name: Monochrome
-desc: Monochrome rice for Hyprland
+id: monochrome
+status: integrated
+source: ../themes/rices/monochrome
+desc: High-contrast black and white with typographic layouts

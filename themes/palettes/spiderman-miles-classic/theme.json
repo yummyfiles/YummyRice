@@ -1,0 +1,45 @@
+{
+  "id": "spiderman-miles-classic",
+  "name": "Miles Morales Classic Suit",
+  "description": "Classic Suit palette in matte black and red, with neutral white text",
+  "palette": {
+    "bg": "#08090b",
+    "bg2": "#111214",
+    "surface": "#1b1c1f",
+    "surface2": "#292a2d",
+    "text": "#f3f3f4",
+    "text2": "#b6b6ba",
+    "accent": "#e51f34",
+    "accent2": "#ff4052",
+    "border": "#403034",
+    "selection": "#35161c",
+    "error": "#ff3348",
+    "warning": "#d0d0d3",
+    "success": "#b7b7bb"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "spiderman-miles-classic",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#e51f34",
+  "background": "#08090b",
+  "foreground": "#f3f3f4"
+}

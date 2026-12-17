@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# current-rice -- print the active rice name, or nothing if detached.
+set -euo pipefail
+. "$(dirname "$(readlink -f "$0")")/rice-common.sh"
+c=$(current_rice)
+[ -n "$c" ] || exit 1
+printf '%s\n' "$c"

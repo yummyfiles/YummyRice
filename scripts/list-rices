@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# list-rices -- available rices, current one marked.
+set -euo pipefail
+. "$(dirname "$(readlink -f "$0")")/rice-common.sh"
+cur=$(current_rice)
+found=0
+for d in "$RICE_ROOT"/*/; do
+	[ -f "$d/hypr/hyprland.lua" ] || continue
+	found=1
+	n=$(basename "$d")
+	if [ "$n" = "$cur" ]; then
+		printf '  \033[32m* %-14s\033[0m (active)\n' "$n"
+	else
+		printf '    %-14s\n' "$n"
+	fi
+done
+[ "$found" = 1 ] || c_dim "no rices found in $RICE_ROOT"

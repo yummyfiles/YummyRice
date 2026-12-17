@@ -1,79 +1,81 @@
 #!/usr/bin/env bash
-# dotfiles-setup — pick & apply a rice from the hyprsetups collection.
-#
-#   dotfiles-setup               pick a setup with rofi (fallback: plain list)
-#   dotfiles-setup list          list all rices in the repo
-#   dotfiles-setup use <name>    apply that rice (runs install.sh --force)
-#   dotfiles-setup pull          sync new setups/placeholders from GitHub
+# YummyRice theme helper
+set -Eeuo pipefail
 
-set -e
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO="${YUMMYRICE_REPO_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd -P)}"
+if [[ ! -d "$REPO/themes/rices" ]]; then
+	REPO="${XDG_DATA_HOME:-$HOME/.local/share}/yummyrice/repo"
+fi
+RICE_ROOT="$HOME/.config/rices"
+SCRIPT_ROOT="$HOME/.config/scripts"
+INSTALLER="$REPO/install-yummyrice"
 
-REPO="${DOTFILES_DIR:-$HOME/dotfiles}"
-
-info() { # info <dir> <field>  (name|desc|status)
-    local f="$1/.info"
-    [ -f "$f" ] || return 1
-    sed -n "s/^$2: *//p" "$f"
+fail() {
+	printf 'error: %s\n' "$*" >&2
+	exit 1
 }
 
-list_setups() {
-    for d in "$REPO"/*/; do
-        [ -d "$d" ] || continue
-        [ -f "$d/.info" ] || continue
-        id="$(basename "$d")"
-        name="$(info "$d" name || echo "$id")"
-        desc="$(info "$d" desc || echo "")"
-        status="$(info "$d" status || echo "placeholder")"
-        printf '%-28s %-22s %-45s [%s]\n' "$id" "$name" "$desc" "$status"
-    done
+list_themes() {
+	local current="" directory theme
+	[[ ! -f "$HOME/.local/state/rice/current" ]] || current="$(<"$HOME/.local/state/rice/current")"
+	for directory in "$REPO"/themes/rices/*/; do
+		[[ -d "$directory" ]] || continue
+		theme="${directory%/}"
+		theme="${theme##*/}"
+		if [[ "$theme" == "$current" ]]; then
+			printf '* %s (current)\n' "$theme"
+		else
+			printf '  %s\n' "$theme"
+		fi
+	done
 }
 
-case "${1:-}" in
-    list)
-        echo "Rices in $REPO:"
-        echo "--------------------------------------------------------------------------------"
-        list_setups
-        ;;
-    use|switch)
-        TARGET="${2:-}"
-        if [ -z "$TARGET" ]; then
-            if command -v rofi >/dev/null 2>&1 && [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
-                MENU=""
-                for d in "$REPO"/*/; do
-                    [ -f "$d/.info" ] || continue
-                    id="$(basename "$d")"
-                    MENU+="$(info "$d" name || echo "$id") :: $(info "$d" desc || echo "") :: $id"$'\n'
-                done
-                PICK="$(printf '%s' "$MENU" | rofi -dmenu -p "use rice" 2>/dev/null || true)"
-                TARGET="$(printf '%s' "$PICK" | awk -F' :: ' '{print $3}')"
-            else
-                list_setups
-                printf 'enter a rice name: '; read -r TARGET
-            fi
-            [ -z "$TARGET" ] && { echo "no rice selected"; exit 1; }
-        fi
+use_theme() {
+	local theme="${1:-}"
+	if [[ -z "$theme" ]]; then
+		[[ -x "$SCRIPT_ROOT/theme-select" ]] || fail "theme selector is not installed; run install-yummyrice first"
+		exec "$SCRIPT_ROOT/theme-select"
+	fi
+	[[ -d "$REPO/themes/rices/$theme" ]] || fail "unknown theme: $theme (run dotfiles-setup list)"
+	if [[ ! -x "$SCRIPT_ROOT/switch-rice" || ! -d "$RICE_ROOT/$theme" ]]; then
+		[[ -x "$INSTALLER" ]] || fail "YummyRice source is unavailable; reinstall with install-yummyrice"
+		exec "$INSTALLER" --theme "$theme"
+	fi
+	exec "$SCRIPT_ROOT/switch-rice" "$theme"
+}
 
-        [ -d "$REPO/$TARGET" ] || { echo "!! no such rice: $TARGET" >&2; exit 1; }
-        if [ ! -d "$REPO/$TARGET/config" ] && [ ! -d "$REPO/$TARGET/home" ]; then
-            name="$(info "$REPO/$TARGET" name || echo "$TARGET")"
-            echo "!! \"$name\" is a placeholder - nothing to apply yet." >&2
-            exit 1
-        fi
+case "${1:-help}" in
+	list)
+		[[ -d "$REPO/themes/rices" ]] || fail "YummyRice source is unavailable; run install-yummyrice"
+		list_themes
+		;;
+	use|switch|theme)
+		shift || true
+		use_theme "${1:-}"
+		;;
+	current)
+		[[ -x "$SCRIPT_ROOT/current-rice" ]] || fail "theme tools are not installed; run install-yummyrice first"
+		exec "$SCRIPT_ROOT/current-rice"
+		;;
+	update|upgrade|pull)
+		[[ -x "$INSTALLER" ]] || fail "YummyRice source is unavailable; run install-yummyrice"
+		exec "$INSTALLER" --update "${@:2}"
+		;;
+	help|-h|--help)
+		cat <<'EOF'
+dotfiles-setup — YummyRice theme helper
 
-        echo "==> applying \"$(info "$REPO/$TARGET" name || echo "$TARGET")\""
-        sh "$REPO/install.sh" --force "$TARGET"
-        echo "==> active rice: $TARGET"
-        ;;
-    pull)
-        git -C "$REPO" pull --ff-only --rebase=false --autostash 2>&1 | tail -3
-        echo "==> run \`dotfiles-setup list\` to see any new rices."
-        ;;
-    help|-h|--help|"")
-        echo "dotfiles-setup: pick & apply a rice from the hyprsetups collection"
-        echo "  (no args)       pick a rice with rofi"
-        echo "  list            list all rices in the collection"
-        echo "  use <name>      apply the given rice (relinks configs)"
-        echo "  pull            fetch new rices/placeholders from GitHub"
-        ;;
-    *) echo "unknown command: $1 (try: list | use <name> | pull)" >&2; exit 1; ;;
+Usage:
+  dotfiles-setup list
+  dotfiles-setup use [THEME_ID]
+  dotfiles-setup current
+  dotfiles-setup update [installer options]
+
+The theme selector is also available with Super+T after installation.
+EOF
+		;;
+	*)
+		fail "unknown command: $1 (use list, use, current, or update)"
+		;;
 esac

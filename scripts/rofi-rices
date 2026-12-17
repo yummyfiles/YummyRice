@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# rofi-rices -- pick a rice in rofi, then switch to it.
+set -euo pipefail
+. "$(dirname "$(readlink -f "$0")")/rice-common.sh"
+
+if ! command -v rofi >/dev/null 2>&1; then
+	die "rofi is not installed"
+fi
+
+here=$(dirname "$(readlink -f "$0")")
+cur=$(current_rice)
+
+# Entries must stay PLAIN TEXT. Rofi hands the selected line back verbatim
+# with -format 'i', so any ANSI colour here arrives in $pick too and the
+# exact-match lookup below then fails silently. Mark the live rice with
+# plain ASCII instead.
+menu=$(list_rice_names | while read -r n; do
+	if [ "$n" = "$cur" ]; then
+		printf '%s (current)\n' "$n"
+	else
+		printf '%s\n' "$n"
+	fi
+done)
+
+# No -format flag: rofi's default already prints the selected entry text.
+# Do NOT pass -format 'i' -- in rofi 2.0 that placeholder yields "0", which
+# matches no rice name and made this script exit silently every time.
+pick=$(printf '%s\n' "$menu" | rofi \
+	-dmenu \
+	-i \
+	-p "rice" \
+	-theme "$HOME/.config/rofi/config.rasi" \
+	-no-custom \
+	-matching normal \
+	-lines 6) || exit 0
+
+[ -n "$pick" ] || exit 0
+
+# drop the plain-text marker, then insist on an exact rice name
+pick=${pick% (current)}
+pick=$(list_rice_names | grep -Fx -- "$pick" | head -1) || true
+[ -n "$pick" ] || exit 0
+
+exec "$here/switch-rice" "$pick"

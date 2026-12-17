@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "themes": {
+    "batman": {
+      "hyprland": {
+        "curve": { "name": "nightfall", "coords": [0.2, 0.82, 0.22, 1.0] },
+        "fade_curve": { "name": "nightfade", "coords": [0.3, 0.0, 0.7, 1.0] },
+        "window_duration": 5,
+        "out_duration": 4,
+        "fade_duration": 4,
+        "workspace_duration": 5,
+        "window_effect": "fade",
+        "workspace_effect": "fade"
+      },
+      "notification": { "style": "noir", "radius": 4, "width": 580 },
+      "fastfetch": {
+        "layout": "night",
+        "logo": "  /-----\\\n /  ___  \\\n | |   | |\n |_|___|_|"
+      }
+    },
+    "blackglass": {
+      "hyprland": {
+        "curve": { "name": "glass", "coords": [0.22, 1.0, 0.36, 1.0] },
+        "fade_curve": { "name": "glassfade", "coords": [0.2, 0.8, 0.2, 1.0] },
+        "window_duration": 4,
+        "out_duration": 3,
+        "fade_duration": 4,
+        "workspace_duration": 3,
+        "window_effect": "slide",
+        "workspace_effect": "fade"
+      },
+      "notification": { "style": "glass", "radius": 20, "width": 620 },
+      "waybar": "blackglass-pill",
+      "fastfetch": {
+        "layout": "compact",
+        "logo": "  +--------+\n  |        |\n  |  GLASS |\n  +--------+"
+      }
+    },
+    "catppuccin": {
+      "hyprland": {
+        "curve": { "name": "mellow", "coords": [0.2, 0.7, 0.2, 1.0] },
+        "fade_curve": { "name": "latte", "coords": [0.35, 0.0, 0.65, 1.0] },
+        "window_duration": 5,
+        "out_duration": 4,
+        "fade_duration": 4,
+        "workspace_duration": 5,
+        "window_effect": "popin",
+        "workspace_effect": "slide"
+      },
+      "notification": { "style": "soft", "radius": 18, "width": 640 },
+      "waybar": "catppuccin-pill",
+      "fastfetch": {
+        "layout": "soft",
+        "logo": "  /\\_/\\\\\n ( o.o )\n  > ^ <"
+      }
+    },
+    "deadpool": {
+      "hyprland": {
+        "curve": { "name": "chaos", "coords": [0.28, 0.92, 0.38, 1.0] },
+        "fade_curve": { "name": "quickcut", "coords": [0.4, 0.0, 0.2, 1.0] },
+        "window_duration": 4,
+        "out_duration": 3,
+        "fade_duration": 3,
+        "workspace_duration": 4,
+        "window_effect": "popin",
+        "workspace_effect": "slide"
+      },
+      "notification": { "style": "split", "radius": 8, "width": 600 },
+      "fastfetch": {
+        "layout": "panel",
+        "logo": "  +--+--+\n  |  X  |\n  |  X  |\n  +--+--+"
+      }
+    },
+    "hyprland-plus": {
+      "hyprland": {
+        "curve": { "name": "flow", "coords": [0.18, 1.0, 0.22, 1.0] },
+        "fade_curve": { "name": "sweep", "coords": [0.25, 0.1, 0.25, 1.0] },
+        "window_duration": 4,
+        "out_duration": 3,
+        "fade_duration": 3,
+        "workspace_duration": 5,
+        "window_effect": "slide",
+        "workspace_effect": "slide"
+      },
+      "notification": { "style": "cockpit", "radius": 10, "width": 620 },
+      "fastfetch": {
+        "layout": "panel",
+        "logo": "  +----+----+\n  | H+ | -> |\n  +----+----+\n     HYPR"
+      }
+    },
+    "matrix": {
+      "hyprland": {
+        "curve": { "name": "pulse", "coords": [0.25, 0.0, 0.75, 1.0] },
+        "fade_curve": { "name": "codefade", "coords": [0.5, 0.0, 0.5, 1.0] },
+        "window_duration": 3,
+        "out_duration": 2,
+        "fade_duration": 3,
+        "workspace_duration": 3,
+        "window_effect": "slide",
+        "workspace_effect": "fade"
+      },
+      "notification": { "style": "terminal", "radius": 2, "width": 560 },
+      "fastfetch": {
+        "layout": "terminal",
+        "logo": "  1 0 1 0\n  0 1 0 1\n  1 0 1 0\n  0 1 0 1"
+      }
+    },
+    "monochrome": {
+      "hyprland": {
+        "curve": { "name": "cut", "coords": [0.25, 0.0, 0.25, 1.0] },
+        "fade_curve": { "name": "monoFade", "coords": [0.3, 0.0, 0.7, 1.0] },
+        "window_duration": 3,
+        "out_duration": 2,
+        "fade_duration": 3,
+        "workspace_duration": 3,
+        "window_effect": "fade",
+        "workspace_effect": "fade"
+      },
+      "notification": { "style": "monochrome", "radius": 0, "width": 560 },
+      "fastfetch": {
+        "layout": "minimal",
+        "logo": "  #  #  #\n   #  #\n  #  #  #\n   #  #"
+      }
+    },
+    "redblack": {
+      "hyprland": {
+        "curve": { "name": "strike", "coords": [0.4, 0.0, 0.2, 1.0] },
+        "fade_curve": { "name": "redFade", "coords": [0.45, 0.0, 0.55, 1.0] },
+        "window_duration": 2,
+        "out_duration": 2,
+        "fade_duration": 2,
+        "workspace_duration": 3,
+        "window_effect": "slide",
+        "workspace_effect": "fade"
+      },
+      "notification": { "style": "alert", "radius": 0, "width": 560 },
+      "fastfetch": {
+        "layout": "terminal",
+        "logo": "  +-----+\n  | R/B |\n  +-----+\n  000000"
+      }
+    },
+    "space": {
+      "hyprland": {
+        "curve": { "name": "orbit", "coords": [0.16, 1.0, 0.3, 1.0] },
+        "fade_curve": { "name": "stardust", "coords": [0.2, 0.6, 0.3, 1.0] },
+        "window_duration": 5,
+        "out_duration": 4,
+        "fade_duration": 4,
+        "workspace_duration": 5,
+        "window_effect": "slide",
+        "workspace_effect": "slide"
+      },
+      "notification": { "style": "orbital", "radius": 16, "width": 620 },
+      "fastfetch": {
+        "layout": "night",
+        "logo": "  *   .   *\n    . o .\n  *   .   *\n    / \\"
+      }
+    },
+    "spiderman": {
+      "hyprland": {
+        "curve": { "name": "web", "coords": [0.2, 0.9, 0.2, 1.0] },
+        "fade_curve": { "name": "webfade", "coords": [0.3, 0.0, 0.6, 1.0] },
+        "window_duration": 4,
+        "out_duration": 3,
+        "fade_duration": 3,
+        "workspace_duration": 4,
+        "window_effect": "popin",
+        "workspace_effect": "slide"
+      },
+      "notification": { "style": "web", "radius": 6, "width": 600 },
+      "fastfetch": {
+        "layout": "panel",
+        "logo": "  \\ | /\n -- o --\n  / | \\\n   / \\"
+      }
+    },
+    "spiderman-andrew-garfield": {
+      "hyprland": {
+        "curve": { "name": "velocity", "coords": [0.25, 0.8, 0.3, 1.0] },
+        "fade_curve": { "name": "swingfade", "coords": [0.35, 0.0, 0.55, 1.0] },
+        "window_duration": 4,
+        "out_duration": 3,
+        "fade_duration": 3,
+        "workspace_duration": 4,
+        "window_effect": "slide",
+        "workspace_effect": "slide"
+      },
+      "notification": { "style": "tasm", "radius": 4, "width": 600 },
+      "fastfetch": {
+        "layout": "panel",
+        "logo": "  /\\  /\\\n (  \\/  )\n  \\    /\n   \\__/"
+      }
+    },
+    "spiderman-insomniac": {
+      "hyprland": {
+        "curve": { "name": "swing", "coords": [0.12, 0.9, 0.2, 1.0] },
+        "fade_curve": { "name": "arc", "coords": [0.2, 0.6, 0.25, 1.0] },
+        "window_duration": 5,
+        "out_duration": 4,
+        "fade_duration": 4,
+        "workspace_duration": 4,
+        "window_effect": "slide",
+        "workspace_effect": "fade"
+      },
+      "notification": { "style": "suit", "radius": 5, "width": 600 },
+      "fastfetch": {
+        "layout": "panel",
+        "logo": "  [====]\n  | /\\ |\n  | \\/ |\n  [====]"
+      }
+    },
+    "spiderman-miles-classic": {
+      "hyprland": {
+        "curve": { "name": "ripple", "coords": [0.18, 0.7, 0.3, 1.0] },
+        "fade_curve": { "name": "echo", "coords": [0.25, 0.0, 0.65, 1.0] },
+        "window_duration": 4,
+        "out_duration": 3,
+        "fade_duration": 3,
+        "workspace_duration": 4,
+        "window_effect": "popin",
+        "workspace_effect": "fade"
+      },
+      "notification": { "style": "pulse", "radius": 5, "width": 600 },
+      "fastfetch": {
+        "layout": "compact",
+        "logo": "  +------+\n  |  /\\  |\n  | /  \\ |\n  +------+"
+      }
+    },
+    "spiderman-miles-morales": {
+      "hyprland": {
+        "curve": { "name": "neon", "coords": [0.35, 0.0, 0.65, 1.0] },
+        "fade_curve": { "name": "afterglow", "coords": [0.3, 0.0, 0.6, 1.0] },
+        "window_duration": 3,
+        "out_duration": 2,
+        "fade_duration": 3,
+        "workspace_duration": 3,
+        "window_effect": "popin",
+        "workspace_effect": "slide"
+      },
+      "notification": { "style": "neon", "radius": 8, "width": 600 },
+      "fastfetch": {
+        "layout": "terminal",
+        "logo": "  .-====-.\n /  *  *  \\\n |  ====  |\n  '-====-'"
+      }
+    },
+    "spiderman-programmable-matter": {
+      "hyprland": {
+        "curve": { "name": "nanoflow", "coords": [0.32, 0.7, 0.2, 1.0] },
+        "fade_curve": { "name": "nanofade", "coords": [0.4, 0.0, 0.6, 1.0] },
+        "window_duration": 3,
+        "out_duration": 2,
+        "fade_duration": 3,
+        "workspace_duration": 4,
+        "window_effect": "slide",
+        "workspace_effect": "fade"
+      },
+      "notification": { "style": "nanolattice", "radius": 2, "width": 620 },
+      "fastfetch": {
+        "layout": "terminal",
+        "logo": "  +--+--+\n  |##|##|\n  +--+--+\n  |##|##|"
+      }
+    },
+    "spiderman-toby-maguire": {
+      "hyprland": {
+        "curve": { "name": "classic", "coords": [0.2, 0.65, 0.35, 1.0] },
+        "fade_curve": { "name": "reel", "coords": [0.25, 0.0, 0.6, 1.0] },
+        "window_duration": 4,
+        "out_duration": 3,
+        "fade_duration": 3,
+        "workspace_duration": 4,
+        "window_effect": "slide",
+        "workspace_effect": "fade"
+      },
+      "notification": { "style": "classic", "radius": 8, "width": 600 },
+      "fastfetch": {
+        "layout": "compact",
+        "logo": "  .------.\n /  /\\  \\\n |  \\/  |\n  '------'"
+      }
+    },
+    "spiderman-tom-holland": {
+      "hyprland": {
+        "curve": { "name": "stark", "coords": [0.15, 0.85, 0.25, 1.0] },
+        "fade_curve": { "name": "clean", "coords": [0.25, 0.0, 0.5, 1.0] },
+        "window_duration": 4,
+        "out_duration": 3,
+        "fade_duration": 3,
+        "workspace_duration": 4,
+        "window_effect": "popin",
+        "workspace_effect": "slide"
+      },
+      "notification": { "style": "stark", "radius": 4, "width": 600 },
+      "fastfetch": {
+        "layout": "minimal",
+        "logo": "  +------+\n  |  /\\  |\n  | /  \\ |\n  +------+"
+      }
+    }
+  }
+}

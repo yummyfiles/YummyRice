@@ -1,0 +1,45 @@
+{
+  "id": "spiderman-insomniac",
+  "name": "Insomniac Advanced Suit",
+  "description": "Advanced Suit palette with subtle red, white, and blue accents",
+  "palette": {
+    "bg": "#0b111c",
+    "bg2": "#111b2a",
+    "surface": "#1a2738",
+    "surface2": "#25354a",
+    "text": "#f1f3f6",
+    "text2": "#aeb9c8",
+    "accent": "#c95760",
+    "accent2": "#7895b6",
+    "border": "#34465d",
+    "selection": "#28222f",
+    "error": "#e36a70",
+    "warning": "#c2ccd8",
+    "success": "#91a9c2"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "spiderman-insomniac",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#c95760",
+  "background": "#0b111c",
+  "foreground": "#f1f3f6"
+}

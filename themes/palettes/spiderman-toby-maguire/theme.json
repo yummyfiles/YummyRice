@@ -1,0 +1,45 @@
+{
+  "id": "spiderman-toby-maguire",
+  "name": "Tobey Maguire",
+  "description": "Classic Webbed Suit palette in red, silver, blue, and charcoal gray",
+  "palette": {
+    "bg": "#14181e",
+    "bg2": "#1d232b",
+    "surface": "#272f39",
+    "surface2": "#343e49",
+    "text": "#e6eaee",
+    "text2": "#aab4bf",
+    "accent": "#d93446",
+    "accent2": "#398bd2",
+    "border": "#4a5663",
+    "selection": "#24364a",
+    "error": "#f05260",
+    "warning": "#c4ccd4",
+    "success": "#70a5d1"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "spiderman-toby-maguire",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#d93446",
+  "background": "#14181e",
+  "foreground": "#e6eaee"
+}

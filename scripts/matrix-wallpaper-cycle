@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+RUNTIME="$HOME/.cache/yummyfiles/matrix-wallpaper"
+FRAMES_DIR="$HOME/.config/rices/matrix/wallpaper/frames"
+mkdir -p "$RUNTIME"
+
+# wait for hyprpaper
+for _ in $(seq 1 40); do
+  pgrep -x hyprpaper >/dev/null 2>&1 && break
+  sleep 0.25
+done
+
+frames=("$FRAMES_DIR"/frame_*.png)
+[ -e "${frames[0]}" ] || exit 0
+
+# preload all frames once to avoid flicker from load/unload during cycling
+for f in "${frames[@]}"; do
+  hyprctl hyprpaper preload "$f" >/dev/null 2>&1 || true
+done
+
+idx=0
+count=${#frames[@]}
+while true; do
+  cur=""
+  [ -f "$HOME/.local/state/rice/current" ] && cur=$(cat "$HOME/.local/state/rice/current" 2>/dev/null || true)
+  [ "$cur" = "matrix" ] || exit 0
+
+  frame="${frames[$((idx % count))]}"
+  hyprctl hyprpaper wallpaper ",$frame" >/dev/null 2>&1 || true
+  idx=$(( (idx + 1) % count ))
+  sleep 0.12
+done

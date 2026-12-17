@@ -1,0 +1,4 @@
+ffmpeg
+flatpak
+hypridle
+noto-fonts-emoji

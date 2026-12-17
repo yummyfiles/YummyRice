@@ -1,101 +1,121 @@
 # YummyRice
 
-my desktop. my themes. my configs.
+YummyRice is a complete theme system for Arch Linux and Hyprland. It brings wallpaper, colors, window animations, Waybar, Rofi, Kitty, Mako, Fastfetch, GTK, Qt, and other included application settings together under one theme selector.
 
-YummyRice is my collection of Hyprland setups and the theme system I'm building to bring them together.
+Switching a theme applies its configuration and wallpaper as one change. The project keeps theme data, scripts, palettes, and generated outputs in one repository rather than relying on a separate personal dotfiles checkout.
 
-The idea is pretty simple: pick a theme, switch your desktop, and have everything match without manually changing a bunch of config files.
-
-## // THE THEMES
-
-![Hyprland+](assets/hyprland-plus.svg)
-
-![Catppuccin](assets/catppuccin.svg)
-
-![RedBlack](assets/redblack.svg)
-
-![Matrix](assets/matrix.svg)
-
-![Spider-Man](assets/spiderman.svg)
-
-![Monochrome](assets/monochrome.svg)
+## Themes
 
 | Theme | Style |
-| ----- | ----- |
-| **Hyprland+** | dark slate · cyan/blue · modern |
-| **Catppuccin** | Mocha · soft colors · minimal |
-| **RedBlack** | pure black · white · red accents |
-| **Matrix** | black · Matrix green · terminal |
-| **Spider-Man** | dark navy · red/blue · cinematic |
-| **Monochrome** | black and white · typography-focused |
-| **Black Glass** | pure black · white · translucent glass · soft blur |
+| --- | --- |
+| Black Glass | Minimal black and white, translucent surfaces, soft blur |
+| Catppuccin | Soft Mocha colors, rounded floating Waybar |
+| Matrix | Terminal-inspired black and green |
+| Monochrome | High-contrast black and white |
+| RedBlack | Pure black with red accents |
+| Hyprland Plus | Dark slate with cyan and blue |
+| Spider-Man | Original red and blue palette |
+| Tobey Maguire | Red, silver, blue, and grey |
+| Miles Morales Advanced Tech | Metallic black and glowing red |
+| Tom Holland Upgraded Suit | Red, black, and white |
+| Insomniac Advanced Suit | Subtle red, white, and blue |
+| Andrew Garfield TASM 1 | Vibrant blue and red |
+| Miles Morales Classic Suit | Red and black |
+| Programmable Matter | Futuristic metallic black and pure-red glow |
+| Batman | Dark cinematic palette |
+| Deadpool | High-contrast black and red |
+| Space | Deep violet and cosmic accents |
 
-Black Glass started as a look I was making for VS Code and Android Studio. Then I thought: why not bring that same style to the whole desktop?
+Theme profiles are in `themes/rices/`; palette manifests and theme metadata are in `themes/palettes/` and `themes/theme-experiences.json`. The included wallpapers are generated from the project palettes. Franchise artwork from personal installations is not redistributed in this repository.
 
-It's built around pure black, crisp white, translucent surfaces, and soft blur. No random gradients or extra visual clutter.
+## Features
 
-## // THE THEME SYSTEM
+- A shared theme selector, bound to **Super+T**, with Spider-Man variants grouped under Spider-Man.
+- Theme-specific Hyprland transitions and lightweight UI feedback.
+- Floating pill-style Waybar layouts for Black Glass and Catppuccin; other themes keep their own layouts.
+- One theme-aware notification center, opened with **Super+N**, using the existing Mako daemon. It shows current notifications and Mako's dismissed-notification history, groups notifications by application, and supports clearing or restoring notifications. History is provided by Mako and may not survive restarting its daemon.
+- Per-theme Fastfetch configurations that follow the active theme.
+- Palette-based generation for GTK, Rofi, Qt/Kvantum, and other supported theme outputs.
+- A portable installer that backs up conflicting files, preserves existing wallpapers by default, and can be safely rerun.
 
-I'm moving the project toward one shared theme system instead of maintaining six completely separate desktops.
+The notification center is one shared implementation, not a second notification daemon. Theme and app integrations that need an application restart are not forcibly restarted.
 
-The goal is to have one theme selector and a shared palette that can generate or update the configs used by different parts of the desktop.
+## Install
 
-That includes things like:
+Supported environment: Arch Linux (and compatible pacman-based systems) with Hyprland **0.56 or newer**. The installer installs missing required packages from the official repositories, then installs all 17 themes, scripts, assets, generated configurations, and launchers.
 
-- Hyprland
-- Waybar
-- Rofi
-- Kitty
-- Mako
-- GTK and Qt apps
-- Firefox
-- VS Code
-- Spotify
-- other app-specific configs
+To install directly from GitHub without cloning the repository:
 
-Not every app supports live theme changes. Where an app supports it, YummyRice should update it without making me close and reopen everything. Where it doesn't, it should be clear about what needs a restart.
+```bash
+curl -fsSL https://raw.githubusercontent.com/yummyfiles/YummyRice/main/install-yummyrice | bash
+```
 
-## // HOW I GOT HERE
+If you already have a checkout, run `./install-yummyrice` from its root instead.
 
-I used to look at r/unixporn setups and wonder how people were doing all of this. One script would switch the entire theme, change the wallpaper, update app colors, reload the desktop, open custom Rofi menus, and somehow make a bunch of different apps look like they belonged together.
+The installer needs root privileges (a root shell, `sudo`, or `doas`) to install system packages. If it cannot install `/usr/local/bin` launchers, it still installs the commands in `~/.local/bin`.
 
-I was so fckn confused about how they pulled it off. I thought there had to be some secret to it. Then I started digging into how the pieces actually worked and figured it out: shared palettes, generated configs, app-specific integrations, reload commands, and scripts tying everything together.
+After installation, `install-yummyrice`, `uninstall-yummyrice`, and `dotfiles-setup` are installed in `~/.local/bin` and, when available, `/usr/local/bin`. If your shell cannot find a command, add `~/.local/bin` to `PATH` and start a new shell.
 
-So instead of just wondering how they did it, I started building my own version. That's what YummyRice is turning into.
+The installer checks existing configuration files before replacing them. Interactively, choose whether to back up and replace conflicts or abort. Existing wallpaper files are preserved unless `--replace-wallpapers` is explicitly supplied. Backups are stored under `~/.local/state/yummyrice/backups/`.
 
-## // HOW IT WORKS
+Useful installer options:
 
-The theme system is being built around a few parts:
+```bash
+install-yummyrice --help
+install-yummyrice --theme blackglass
+install-yummyrice --dry-run
+install-yummyrice --no-activate
+install-yummyrice --with-optional
+```
 
-- **Themes** — palettes, assets, and theme-specific settings.
-- **Generator** — creates the config files an app needs.
-- **Switcher** — applies the selected theme.
-- **Reload handlers** — tell supported apps to pick up the changes.
-- **Backups** — keep existing user configs safe when they're replaced or linked.
+`--yes` runs non-interactively, installs missing required packages, and backs up configuration conflicts before replacing them. `--skip-packages` is useful when dependencies are managed separately; installation still stops if required packages are missing. Optional packages include FFmpeg, Flatpak, Hypridle, and emoji fonts.
 
-The exact implementation is still being brought into this repository. The current GitHub tree still contains the earlier rice collection, so it doesn't represent the full local theme engine yet.
+If Hyprland or another desktop component was installed during setup, log out and back in to start the new session and services.
 
-## // REPO STATUS
+## Use and update
 
-This repo is being reorganized around the unified theme system.
+- Press **Super+T** to select a theme.
+- Press **Super+N** to open the notification center.
+- Run `list-rices` or `dotfiles-setup list` to see theme IDs.
+- Run `switch-rice THEME_ID` or `dotfiles-setup use THEME_ID` to switch from a terminal.
+- Run `current-rice` or `dotfiles-setup current` to see the active theme.
+- Run `install-yummyrice --update` to download the latest repository version and update the installation.
 
-The existing theme folders and assets are part of the original collection. The newer switcher, generator, application integrations, and live-reload work are being migrated and documented as they become ready.
+Switching themes updates the active wallpaper and supported application configurations. The Fastfetch configuration is linked to the active theme automatically; no manual selection is needed.
 
-I'm keeping the project readable and easy to modify. No giant framework just for the sake of having one.
+## Uninstall
 
-## // DESIGN PHILOSOPHY
+Run `uninstall-yummyrice` in a terminal and confirm. It detaches active theme links, restores originals that were stashed behind those links, and removes YummyRice launcher commands. It intentionally keeps the theme source, installed theme files, user wallpapers, packages, and backups so personal data is not deleted. Other app-specific settings may remain; review the saved backups under `~/.local/state/yummyrice/backups/` before manually restoring or removing anything.
 
-- keep it clean
-- make themes feel consistent across apps
-- use normal configs wherever possible
-- don't overwrite user settings without backing them up
-- don't restart apps when a proper live reload is available
-- keep scripts readable
-- don't add dependencies just because
-- make it easy to change things
+## Troubleshooting
 
-Basically, choose a theme and make the whole desktop feel like one setup.
+- **Unsupported system or missing Hyprland:** The installer supports Arch Linux and pacman-based derivatives only. Install or enable Hyprland 0.56+ before retrying if package installation is disabled.
+- **A command is not found after install:** Add `~/.local/bin` to `PATH`, or use the command in `/usr/local/bin` if it was installed there.
+- **Configuration conflicts:** Re-run interactively to choose backup-and-replace or abort. `--conflicts abort` refuses all detected conflicts; `--conflicts backup` preserves the old files before replacement.
+- **The notification center is empty:** It displays Mako's current notifications and dismissed history. Mako's history is in-memory and can be cleared when Mako restarts.
+- **A wallpaper did not change:** Existing wallpapers are preserved by default. To replace them, run `install-yummyrice --replace-wallpapers` and choose the intended theme.
+- **Apps still show the previous theme:** Some apps read their configuration only at startup. Restart those apps or log out and back in; the installer does not force-close them.
+
+## Development
+
+```text
+themes/rices/       Complete per-theme configuration trees
+themes/palettes/    Theme palettes and generator inputs
+themes/             Shared theme experience metadata
+scripts/            Theme switching, generators, and desktop utilities
+packages/           Required and optional Arch package manifests
+bin/                Installer, uninstaller, and command helpers
+tests/              Focused configuration and installer tests
+```
+
+Run the focused tests with:
+
+```bash
+python3 -B -m unittest discover -s tests -v
+```
+
+`install.sh` remains as a compatibility entry point for the unified installer. The legacy `--desktop-upgrade` option is still available for existing installations.
 
 ---
 
-**made by [yummyfiles](https://github.com/yummyfiles)**
+Made by [yummyfiles](https://github.com/yummyfiles).

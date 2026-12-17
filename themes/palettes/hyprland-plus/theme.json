@@ -1,0 +1,45 @@
+{
+  "id": "hyprland-plus",
+  "name": "Hyprland Plus",
+  "description": "Modern dark slate with restrained cyan accent",
+  "palette": {
+    "bg": "#0c121a",
+    "bg2": "#101821",
+    "surface": "#172333",
+    "surface2": "#223246",
+    "text": "#d6e6f2",
+    "text2": "#9bb2c6",
+    "accent": "#5fd8f2",
+    "accent2": "#7fe7ff",
+    "border": "#2a4055",
+    "selection": "#1e3a4d",
+    "error": "#ff7a90",
+    "warning": "#ffd37a",
+    "success": "#7fd9a8"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "hyprland-plus",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#5fd8f2",
+  "background": "#0c121a",
+  "foreground": "#d6e6f2"
+}

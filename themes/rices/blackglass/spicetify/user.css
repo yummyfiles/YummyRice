@@ -1,0 +1,53 @@
+:root {
+  --spice-main: #000000;
+  --spice-main-elevated: #000000;
+  --spice-text: #ececef;
+  --spice-subtext: #a0a0a8;
+  --spice-button: #ffffff;
+  --spice-sidebar: rgba(0, 0, 0, 0.68);
+  --spice-player: rgba(0, 0, 0, 0.68);
+  --spice-card: #000000;
+  --spice-shadow: transparent;
+  --spice-selected-row: rgba(255, 255, 255, 0.06);
+  --spice-tab-active: #000000;
+  --spice-notification: #000000;
+  --spice-misc: rgba(255, 255, 255, 0.10);
+  color-scheme: dark;
+}
+html, body, #app-root, .Root__top-container, .Root__main-view, .MainView, .main-view-container, .main-view-container__scroll-node, .content, .main-content {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ececef !important;
+}
+.Root__nav-bar, .LeftSidebar, .Root__right-sidebar, .RightSidebar, .main-top-bar, .TopBar, .player, .PlayerBar, .bar-GlqXlW {
+  background: rgba(0, 0, 0, 0.68) !important;
+  backdrop-filter: blur(28px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(120%) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+.Root__main-view::before, .Root__main-view::after, .main-view-container::before, .main-view-container::after, .content::before, .content::after, .hero, .background, .BlurredBackground, .blurred-background, .now-playing-bar::before {
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.card, .tile, .row, .list-row, .playlist-row {
+  background: #000000 !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+button, .button, .Button {
+  background-image: none !important;
+  box-shadow: none !important;
+}
+button:hover, .button:hover, .Button:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+
+button[aria-label*="What's New"], button[aria-label*="Install App"], button[aria-label*="Notifications"], button[aria-label*="Explore Premium"], a[href*="premium"], .upgrade-container, .premium-cta, .trial-banner, .marketing-banner {
+  display: none !important;
+}

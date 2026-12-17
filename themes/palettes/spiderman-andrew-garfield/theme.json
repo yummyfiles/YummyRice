@@ -1,0 +1,45 @@
+{
+  "id": "spiderman-andrew-garfield",
+  "name": "Andrew Garfield TASM 1",
+  "description": "TASM 1 palette in vibrant blue and vibrant red",
+  "palette": {
+    "bg": "#091326",
+    "bg2": "#10213b",
+    "surface": "#183054",
+    "surface2": "#234273",
+    "text": "#f2f6ff",
+    "text2": "#a9c0e8",
+    "accent": "#ff2340",
+    "accent2": "#1687ff",
+    "border": "#315786",
+    "selection": "#391b39",
+    "error": "#ff4055",
+    "warning": "#78b4ff",
+    "success": "#66aaff"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "spiderman-andrew-garfield",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#ff2340",
+  "background": "#091326",
+  "foreground": "#f2f6ff"
+}

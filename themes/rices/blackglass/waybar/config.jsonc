@@ -1,0 +1,74 @@
+{
+  "layer": "top",
+  "position": "top",
+  "width": 1040,
+  "height": 40,
+  "margin-top": 8,
+  "margin-left": 0,
+  "margin-right": 0,
+  "spacing": 6,
+  "modules-left": [
+    "custom/brand",
+    "hyprland/workspaces"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "pulseaudio",
+    "network",
+    "custom/power"
+  ],
+  "custom/brand": {
+    "format": "YUMMYFILES // ARCH",
+    "tooltip": false
+  },
+  "hyprland/workspaces": {
+    "format": "{id}",
+    "on-click": "activate",
+    "all-outputs": true,
+    "persistent-workspaces": {
+      "*": 5
+    }
+  },
+  "hyprland/window": {
+    "max-length": 48,
+    "format": "{title}",
+    "separate-outputs": true
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "\udb81\udf5f muted",
+    "format-icons": {
+      "default": [
+        "\udb81\udd7f",
+        "\udb81\udd80",
+        "\udb81\udd7e"
+      ]
+    },
+    "on-click": "pavucontrol",
+    "tooltip": false
+  },
+  "network": {
+    "format-wifi": "{icon} {signalStrength}%",
+    "format-ethernet": "\udb80\ude00 eth",
+    "format-disconnected": "\udb82\udd2d off",
+    "format-icons": [
+      "\udb82\udd1f",
+      "\udb82\udd22",
+      "\udb82\udd25",
+      "\udb82\udd28"
+    ],
+    "tooltip": true,
+    "tooltip-format": "{essid}"
+  },
+  "clock": {
+    "format": "{:%I:%M %p}",
+    "tooltip-format": "{:%A, %B %d %Y}"
+  },
+  "custom/power": {
+    "format": "\u23fb",
+    "tooltip": false,
+    "on-click": "power-menu"
+  }
+}

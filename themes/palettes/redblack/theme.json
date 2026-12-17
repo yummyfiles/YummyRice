@@ -1,0 +1,46 @@
+{
+  "id": "redblack",
+  "name": "RedBlack",
+  "description": "Pure black surfaces and borders with pure red text",
+  "palette": {
+    "bg": "#000000",
+    "bg2": "#000000",
+    "surface": "#000000",
+    "surface2": "#000000",
+    "text": "#ff0000",
+    "text2": "#ff0000",
+    "accent": "#ff0000",
+    "accent2": "#ff0000",
+    "border": "#000000",
+    "selection": "#000000",
+    "error": "#ff0000",
+    "warning": "#ff0000",
+    "success": "#ff0000"
+  },
+  "strict_palette": true,
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "redblack",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#ff0000",
+  "background": "#000000",
+  "foreground": "#ff0000"
+}

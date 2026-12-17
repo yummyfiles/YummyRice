@@ -1,0 +1,34 @@
+/* spiderman :: dark navy/black base, red focus, blue info */
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar { background: #0a0d14; color: #d7deea; }
+#custom-brand {
+  color: #e53935;
+  padding: 0 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+#workspaces { padding: 0 6px; }
+#workspaces button {
+  padding: 0 8px; margin: 0; color: #5c6f8a; background: transparent;
+}
+#workspaces button.active {
+  color: #f2f5fa;
+  box-shadow: inset 0 -2px 0 #e53935;
+}
+#workspaces button:hover { color: #d7deea; background: #141a26; }
+#window { color: #8a98ad; padding: 0 12px; }
+#pulseaudio, #network, #clock { padding: 0 12px; color: #9bb0cc; }
+#pulseaudio.muted, #network.disconnected { color: #5c6f8a; }
+#network { color: #6fa8ff; }
+#clock { color: #f2f5fa; }
+#custom-power { color: #e53935; padding: 0 14px 0 10px; font-size: 14px; }
+#custom-power:hover { color: #ff6f60; }

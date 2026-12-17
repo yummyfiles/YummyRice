@@ -1,0 +1,45 @@
+/* yummyfiles theme: redblack (generated from palette) */
+@define-color theme_bg_color #000000;
+@define-color theme_fg_color #ff0000;
+@define-color theme_base_color #000000;
+@define-color theme_text_color #ff0000;
+@define-color theme_selected_bg_color #000000;
+@define-color theme_selected_fg_color #ff0000;
+@define-color borders #000000;
+@define-color insensitive_fg_color #ff0000;
+@define-color warning_color #ff0000;
+@define-color error_color #ff0000;
+@define-color success_color #ff0000;
+
+window.background, .background { background-color: #000000; color: #ff0000; }
+headerbar, .titlebar { background-color: #000000; color: #ff0000; border-bottom: 1px solid #000000; box-shadow: none; min-height: 36px; }
+headerbar:backdrop, .titlebar:backdrop { background-color: #000000; color: #ff0000; }
+.view, textview, textview > text, iconview, .view text { background-color: #000000; color: #ff0000; caret-color: #ff0000; }
+.view:selected, .view:selected:focus, iconview:selected, flowboxchild:selected, modelbutton.flat:selected { background-color: #000000; color: #ff0000; }
+.view:hover:not(:selected) { background-color: #000000; }
+selection { background-color: #000000; color: #ff0000; }
+button { background-image: none; background-color: #000000; color: #ff0000; border: 1px solid #000000; border-radius: 8px; box-shadow: none; }
+button:hover { background-color: #000000; color: #ff0000; }
+button:checked, button.suggested-action { background-color: #000000; color: #ff0000; border-color: #000000; }
+button.destructive-action { background-color: #000000; color: #ff0000; }
+entry, spinbutton, searchentry { background-color: #000000; color: #ff0000; border: 1px solid #000000; border-radius: 8px; box-shadow: none; caret-color: #ff0000; }
+entry:focus, spinbutton:focus, searchentry:focus { border-color: #000000; box-shadow: 0 0 0 1px #000000; }
+popover, popover > contents, menu, .menu, .context-menu { background-color: #000000; color: #ff0000; border: 1px solid #000000; border-radius: 10px; }
+menuitem, modelbutton { color: #ff0000; padding: 6px 10px; border-radius: 6px; }
+menuitem:hover, modelbutton:hover { background-color: #000000; color: #ff0000; }
+scrollbar slider { background-color: #000000; border-radius: 999px; min-width: 6px; min-height: 6px; }
+scrollbar slider:hover { background-color: #ff0000; }
+tooltip, tooltip.background, .tooltip, window.tooltip, window.background.tooltip { background-color: #000000; color: #ff0000; border: 1px solid #000000; border-radius: 8px; box-shadow: none; outline: none; background-clip: padding-box; }
+.sidebar, placessidebar, .navigation-sidebar, list.navigation-sidebar { background-color: #000000; color: #ff0000; }
+.sidebar row:selected, placessidebar row:selected, .navigation-sidebar row:selected { background-color: #000000; color: #ff0000; }
+notebook > header { background-color: #000000; border-bottom: 1px solid #000000; }
+notebook > header tab { color: #ff0000; padding: 6px 12px; }
+notebook > header tab:checked { color: #ff0000; box-shadow: inset 0 -2px #ff0000; }
+check, radio { background-color: #000000; color: #ff0000; border: 1px solid #000000; }
+check:checked, radio:checked { background-color: #000000; color: #ff0000; border-color: #000000; }
+switch { background-color: #000000; border-radius: 999px; }
+switch:checked { background-color: #000000; }
+switch slider { background-color: #ff0000; border-radius: 999px; }
+progressbar trough, scale trough { background-color: #000000; border-radius: 999px; min-height: 6px; }
+progressbar progress, scale highlight { background-color: #ff0000; border-radius: 999px; }
+.level-bar block.filled { background-color: #ff0000; }

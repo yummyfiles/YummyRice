@@ -1,0 +1,67 @@
+/* catppuccin :: application launcher – flat, compact, inverted selection */
+configuration {
+    modi: "drun,run";
+    screen: -1;
+    case-sensitive-search: false;
+    show-icons: true;
+    icon-theme: "Nordic";
+    match-font: "JetBrainsMono Nerd Font";
+    selected-text-color: "#1e1e2e";
+    selected-background-color: "#d9e0ee";
+    background-color: "#1e1e2e";
+    text-color: "#cdd6f4";
+    border-color: "#89b4fa";
+    border-width: 1;
+    border-radius: 10;
+    spacing: 6;
+    padding: 8;
+    fixed-width: 0;
+    horizontal-align: center;
+    vertical-align: center;
+}
+
+window {
+    background-color: "#1e1e2e";
+    border-color: "#89b4fa";
+    border-width: 1;
+    border-radius: 10;
+}
+
+main-box {
+    spacing: 8;
+    padding: 10;
+}
+
+inputbar {
+    background-color: "#313244";
+    border-radius: 6;
+    padding: 6 8;
+    spacing: 4;
+}
+
+prompt {
+    text-color: "#89b4fa";
+}
+
+text-input {
+    background-color: "#313244";
+    text-color: "#cdd6f4";
+    placeholder-color: "#5b9bd5";
+    placeholder-text-color: "#5b9bd5";
+}
+
+element {
+    background-color: "#2a2a38";
+    text-color: "#cdd6f4";
+    border-radius: 6;
+    padding: 6 8;
+    spacing: 6;
+}
+
+element selected.normal,
+element selected.active {
+    background-color: "#d9e0ee";
+    text-color: "#1e1e2e";
+}
+
+element-icon { size: 24; }

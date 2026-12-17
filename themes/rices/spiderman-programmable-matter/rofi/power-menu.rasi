@@ -1,0 +1,9 @@
+configuration { show-icons:false; font:"JetBrainsMono Nerd Font 32"; }
+* { bg:#050607; bg-alt:#0b0d0f; surface:#15181b; fg:#f3f4f5; fg-muted:#a5aaaf; accent:#ff0000; background-color:transparent; text-color:@fg; }
+window { location:center; anchor:center; width:360px; background-color:@bg; border:2px solid; border-color:#ff0000; border-radius:20px; padding:0; }
+mainbox { padding:22px; spacing:0; background-color:transparent; children:[listview]; }
+listview { lines:2; columns:3; fixed-height:true; fixed-columns:true; spacing:14px; cycle:true; scrollbar:false; background-color:transparent; layout:vertical; flow:horizontal; }
+element { padding:26px 0px; border-radius:16px; background-color:@bg-alt; text-color:@fg-muted; cursor:pointer; }
+element normal.normal, element alternate.normal { background-color:@bg-alt; text-color:@fg-muted; }
+element selected.normal { background-color:@surface; text-color:@accent; border:2px solid; border-color:#ff0000; }
+element-text { background-color:transparent; text-color:inherit; horizontal-align:0.5; vertical-align:0.5; expand:true; font:"JetBrainsMono Nerd Font 32"; }

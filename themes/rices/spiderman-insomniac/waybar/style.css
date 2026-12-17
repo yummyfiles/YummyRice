@@ -1,0 +1,34 @@
+/* Insomniac Spider-Man :: advanced-suit red, blue, and white */
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar { background: #0b111c; color: #f1f3f6; }
+#custom-brand {
+  color: #c95760;
+  padding: 0 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+#workspaces { padding: 0 6px; }
+#workspaces button {
+  padding: 0 8px; margin: 0;   color: #34465d; background: transparent;
+}
+#workspaces button.active {
+  color: #f1f3f6;
+  box-shadow: inset 0 -2px 0 #c95760;
+}
+#workspaces button:hover { color: #f1f3f6; background: #1a2738; }
+#window { color: #aeb9c8; padding: 0 12px; }
+#pulseaudio, #network, #clock { padding: 0 12px; color: #aeb9c8; }
+#pulseaudio.muted, #network.disconnected { color: #34465d; }
+#network { color: #7895b6; }
+#clock { color: #f1f3f6; }
+#custom-power { color: #c95760; padding: 0 14px 0 10px; font-size: 14px; }
+#custom-power:hover { color: #e36a70; }

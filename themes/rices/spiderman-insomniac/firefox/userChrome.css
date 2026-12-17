@@ -1,0 +1,66 @@
+/* yummyfiles firefox theme: spiderman-insomniac (generated) - minimal chrome */
+:root {
+  --y-bg: #0b111c;
+  --y-bg2: #111b2a;
+  --y-surface: #1a2738;
+  --y-text: #f1f3f6;
+  --y-text2: #aeb9c8;
+  --y-accent: #c95760;
+  --y-border: #34465d;
+  --toolbar-bgcolor: var(--y-bg2) !important;
+  --toolbar-color: var(--y-text) !important;
+  --lwt-accent-color: var(--y-bg) !important;
+  --lwt-text-color: var(--y-text) !important;
+  --tab-selected-bgcolor: var(--y-surface) !important;
+  --tab-selected-textcolor: var(--y-text) !important;
+  --arrowpanel-background: var(--y-surface) !important;
+  --arrowpanel-color: var(--y-text) !important;
+  --arrowpanel-border-color: var(--y-border) !important;
+  --chrome-content-separator-color: var(--y-border) !important;
+  --toolbar-field-background-color: var(--y-bg) !important;
+  --toolbar-field-color: var(--y-text) !important;
+  --toolbar-field-border-color: var(--y-border) !important;
+  --toolbar-field-focus-border-color: #c95760 !important;
+  --toolbarbutton-icon-fill: var(--y-text) !important;
+}
+
+/* minimal: keep tabs + address bar + back/forward/reload/new-tab only */
+#PersonalToolbar, #toolbar-menubar, #sidebar-button, #fxa-toolbar-menu-button,
+#unified-extensions-button, #alltabs-button, #PanelUI-button, #PanelUI-menu-button,
+#hamburger-button, #import-button, #save-to-pocket-button, #library-button,
+#nav-bar-overflow-button, #star-button-box, #picture-in-picture-button,
+#translations-button, #page-action-buttons, .urlbar-go-button,
+#tracking-protection-icon-container, #identity-box, #identity-icon-box,
+#password-notification-icon, #private-browsing-indicator-with-label,
+.private-browsing-indicator-with-label, #reader-mode-button {
+  display: none !important;
+}
+#navigator-toolbox, #TabsToolbar, #nav-bar { background: var(--y-bg2) !important; color: var(--y-text) !important; }
+#navigator-toolbox { border-bottom: 1px solid var(--y-border) !important; }
+#TabsToolbar { min-height: 34px !important; }
+#nav-bar { min-height: 38px !important; padding-block: 2px !important; }
+.tabbrowser-tab .tab-background { border-radius: 8px !important; margin-block: 2px !important; }
+.tabbrowser-tab[selected] .tab-background { background: var(--y-surface) !important; border: 1px solid var(--y-accent) !important; }
+.tabbrowser-tab:not([selected]):hover .tab-background { background: var(--y-bg) !important; }
+.tabbrowser-tab[selected] .tab-label { color: var(--y-text) !important; }
+.tabbrowser-tab:not([selected]) .tab-label { color: var(--y-text2) !important; }
+#urlbar-background, #searchbar { background: var(--y-bg) !important; border: 1px solid var(--y-border) !important; border-radius: 8px !important; }
+#urlbar[focused="true"] > #urlbar-background { border-color: #c95760 !important; box-shadow: 0 0 0 1px #c95760 !important; }
+#urlbar-input, .urlbar-input { color: var(--y-text) !important; }
+/* blank address bar text only when unfocused (keeps bar/buttons/background visible) */
+#urlbar-input::placeholder { color: transparent !important; opacity: 0 !important; }
+#urlbar:not([focused="true"]):not([open]) #urlbar-input { color: transparent !important; text-shadow: none !important; }
+#urlbar:is([focused="true"], [open]) #urlbar-input { color: var(--y-text) !important; opacity: 1 !important; }
+#back-button, #forward-button, #reload-button, #stop-button, #stop-reload-button, #new-tab-button, #tabs-newtab-button,
+toolbarbutton.toolbarbutton-1 { color: var(--y-text) !important; fill: var(--y-text) !important; }
+menupopup, panel { --panel-background: var(--y-surface) !important; --panel-color: var(--y-text) !important; --panel-border-color: var(--y-border) !important; }
+tooltip, #default-tooltip, .tooltip {
+  -moz-appearance: none !important;
+  background-color: var(--y-surface) !important;
+  color: var(--y-text) !important;
+  border: 1px solid var(--y-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background-clip: padding-box !important;
+}

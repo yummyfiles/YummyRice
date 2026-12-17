@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+RICE_ROOT="$HOME/.config/rices"
+STATE_FILE="$HOME/.local/state/rice/current"
+THEME_FILE="$HOME/.config/rofi/power-menu.rasi"
+
+cur="catppuccin"
+[ -f "$STATE_FILE" ] && cur=$(cat "$STATE_FILE" 2>/dev/null || echo catppuccin)
+
+if [ -f "$RICE_ROOT/$cur/rofi/power-menu.rasi" ]; then
+  THEME_FILE="$RICE_ROOT/$cur/rofi/power-menu.rasi"
+elif [ -f "$HOME/.config/rofi/power-menu.rasi" ]; then
+  THEME_FILE="$HOME/.config/rofi/power-menu.rasi"
+fi
+
+# icons only (grid)
+options=$'\n󰍃\n󰒲\n\n'
+chosen=$(printf '%s' "$options" | rofi -dmenu -p "" -mesg "" -theme "$THEME_FILE" -no-custom -format 's' -selected-row 4 2>/dev/null) || exit 0
+
+case "$chosen" in
+  '') command -v hyprlock >/dev/null 2>&1 && hyprlock ;;
+  '󰍃') hyprctl dispatch exit ;;
+  '󰒲') systemctl suspend ;;
+  '') systemctl reboot ;;
+  '') systemctl poweroff ;;
+esac

@@ -1,0 +1,41 @@
+/* Black Glass: one quiet, floating glass pill. */
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar {
+  background: rgba(10,10,12,0.56);
+  color: #ececef;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 999px;
+}
+#custom-brand { color: #ffffff; padding: 0 16px; font-weight: 700; letter-spacing: 0.5px; }
+#workspaces { padding: 0 6px; }
+#workspaces button {
+  padding: 0 9px;
+  margin: 6px 2px;
+  color: rgba(255,255,255,0.42);
+  background: transparent;
+  border-radius: 999px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+#workspaces button.active { color: #ffffff; background: rgba(255,255,255,0.15); }
+#workspaces button:hover { color: #ffffff; background: rgba(255,255,255,0.09); }
+#clock { color: #ffffff; padding: 0 18px; font-weight: 600; }
+#pulseaudio, #network { padding: 0 12px; color: rgba(255,255,255,0.78); }
+#pulseaudio.muted, #network.disconnected { color: rgba(255,255,255,0.38); }
+#custom-power {
+  color: rgba(255,255,255,0.9);
+  padding: 0 16px;
+  margin: 5px 6px 5px 2px;
+  font-size: 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.07);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+#custom-power:hover { background: rgba(255,255,255,0.16); color: #ffffff; }

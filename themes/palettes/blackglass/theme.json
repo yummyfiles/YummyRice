@@ -1,0 +1,27 @@
+{
+  "name": "blackglass",
+  "description": "Minimalist black glass with blur and soft white accents",
+  "wallpaper": "wallpaper/wallpaper.png",
+  "palette": {
+    "bg": "#0a0a0c",
+    "bg2": "#111114",
+    "surface": "#18181c",
+    "surface2": "#202026",
+    "text": "#ececef",
+    "text2": "#a0a0a8",
+    "accent": "#ffffff",
+    "accent2": "#cfcfd6",
+    "border": "#2a2a32",
+    "selection": "#2a2a32",
+    "error": "#ff6b6b",
+    "warning": "#e6c87a",
+    "success": "#9ad1a3"
+  },
+  "hypr": {
+    "border_active": "rgba(ffffff55)",
+    "border_inactive": "rgba(ffffff18)",
+    "rounding": 14,
+    "gaps_in": 4,
+    "gaps_out": 10
+  }
+}

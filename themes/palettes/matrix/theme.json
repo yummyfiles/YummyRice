@@ -1,0 +1,45 @@
+{
+  "id": "matrix",
+  "name": "Matrix",
+  "description": "Black terminal canvas with vivid green signal",
+  "palette": {
+    "bg": "#000000",
+    "bg2": "#050d07",
+    "surface": "#0a1a0f",
+    "surface2": "#102418",
+    "text": "#b6ffbf",
+    "text2": "#5fbf72",
+    "accent": "#00ff41",
+    "accent2": "#00c853",
+    "border": "#1f5a2f",
+    "selection": "#123d1f",
+    "error": "#ff5f6d",
+    "warning": "#d7ff6a",
+    "success": "#00ff41"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "matrix",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#00ff41",
+  "background": "#000000",
+  "foreground": "#b6ffbf"
+}

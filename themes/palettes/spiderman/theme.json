@@ -1,0 +1,45 @@
+{
+  "id": "spiderman",
+  "name": "Spiderman",
+  "description": "Dark navy base with red/blue hero accents",
+  "palette": {
+    "bg": "#0a0d14",
+    "bg2": "#101521",
+    "surface": "#171d2b",
+    "surface2": "#20283a",
+    "text": "#e6ebf5",
+    "text2": "#a8b4c8",
+    "accent": "#e53935",
+    "accent2": "#4f8cff",
+    "border": "#2b3650",
+    "selection": "#2a1a24",
+    "error": "#ff5c5c",
+    "warning": "#ffcc66",
+    "success": "#7fd9a8"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "spiderman",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#e53935",
+  "background": "#0a0d14",
+  "foreground": "#e6ebf5"
+}

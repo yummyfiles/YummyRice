@@ -1,2 +1,5 @@
 name: Catppuccin
-desc: Catppuccin rice for Hyprland
+id: catppuccin
+status: integrated
+source: ../themes/rices/catppuccin
+desc: Soft Mocha palette with a rounded floating Waybar

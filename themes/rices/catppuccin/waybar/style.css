@@ -1,0 +1,50 @@
+/* Catppuccin Mocha: a playful row of floating soft-color pills. */
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar { background: transparent; color: #cdd6f4; }
+#custom-brand {
+  color: #cba6f7;
+  background: #181825;
+  padding: 0 16px;
+  margin: 4px 2px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+#workspaces { background: #181825; margin: 4px 2px; padding: 0 6px; border-radius: 999px; }
+#workspaces button {
+  padding: 0 9px;
+  margin: 5px 2px;
+  color: #a6adc8;
+  background: transparent;
+  border-radius: 999px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+#workspaces button.active { color: #1e1e2e; background: #cba6f7; }
+#workspaces button:hover { color: #cdd6f4; background: #313244; }
+#window {
+  color: #a6adc8;
+  background: #181825;
+  padding: 0 18px;
+  margin: 4px 2px;
+  border-radius: 999px;
+}
+#pulseaudio, #network, #clock, #custom-power {
+  padding: 0 14px;
+  margin: 4px 2px;
+  border-radius: 999px;
+  background: #181825;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+#pulseaudio { color: #89b4fa; }
+#network { color: #cba6f7; }
+#clock { color: #cdd6f4; font-weight: 600; }
+#pulseaudio.muted, #network.disconnected { color: #a6adc8; }
+#custom-power { color: #89b4fa; font-size: 14px; }
+#custom-power:hover { background: #313244; color: #cdd6f4; }

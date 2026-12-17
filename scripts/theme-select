@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+# theme-select -- Yummyfiles theme selector (Super+T)
+# Uses existing rice configs as sources, presents a rofi picker, applies via switch-rice.
+set -euo pipefail
+
+RICE_ROOT="$HOME/.config/rices"
+THEME_ROOT="$HOME/.config/yummyfiles/themes"
+STATE_FILE="$HOME/.local/state/rice/current"
+SWITCH="$HOME/.config/scripts/switch-rice"
+LOG="$HOME/.local/state/rice/theme-select.log"
+mkdir -p "$(dirname "$LOG")" "$THEME_ROOT"
+
+log(){ printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
+notify(){ command -v notify-send >/dev/null 2>&1 && notify-send "Yummyfiles Theme" "$*" || true; }
+
+current_theme(){
+  if [ -f "$STATE_FILE" ]; then cat "$STATE_FILE"; else echo ""; fi
+}
+
+list_themes(){
+  # Prefer themes declared in ~/.config/yummyfiles/themes; fall back to rices.
+  local seen="" n
+  if [ -d "$THEME_ROOT" ]; then
+    for d in "$THEME_ROOT"/*/; do
+      [ -d "$d" ] || continue
+      n=$(basename "$d")
+      # theme is selectable if it has a matching rice source
+      if [ -f "$THEME_ROOT/$n/theme.json" ] && [ -d "$RICE_ROOT/$n" ]; then
+        echo "$n"
+        seen="$seen $n "
+      elif [ -d "$RICE_ROOT/$n" ]; then
+        echo "$n"
+        seen="$seen $n "
+      fi
+    done
+  fi
+  for d in "$RICE_ROOT"/*/; do
+    [ -d "$d" ] || continue
+    [ -f "$d/hypr/hyprland.lua" ] || continue
+    n=$(basename "$d")
+    case "$seen" in *" $n "*) ;; *) echo "$n";; esac
+  done
+}
+
+theme_label(){
+  local n="$1" cur="$2" desc=""
+  case "$n" in
+    catppuccin) desc="Catpuccin" ;;
+    hyprland-plus) desc="Hyprland+" ;;
+    space) desc="Space" ;;
+    deadpool) desc="Deadpool" ;;
+    batman) desc="Batman" ;;
+    spiderman) desc="Spider-Man" ;;
+    spiderman-toby-maguire) desc="Tobey Maguire" ;;
+    spiderman-miles-morales) desc="Miles Morales Advanced Tech Suit" ;;
+    spiderman-tom-holland) desc="Tom Holland Upgraded Suit" ;;
+    spiderman-insomniac) desc="Insomniac Advanced Suit" ;;
+    spiderman-andrew-garfield) desc="Andrew Garfield TASM 1" ;;
+    spiderman-miles-classic) desc="Miles Morales Classic Suit" ;;
+    spiderman-programmable-matter) desc="Miles Morales Programmable Matter" ;;
+    matrix) desc="Matrix" ;;
+    redblack) desc="Red & Black" ;;
+    monochrome) desc="Monochrome" ;;
+    blackglass) desc="Black Glass" ;;
+    *) desc="$n" ;;
+  esac
+  local mark="  "
+  [ "$n" = "$cur" ] && mark="> "
+  printf '%s%s\n' "$mark" "$desc"
+}
+
+name_to_id(){
+  local x="$1"
+  case "$x" in
+    "Catpuccin") echo "catppuccin" ;;
+    "Hyprland+") echo "hyprland-plus" ;;
+    "Space") echo "space" ;;
+    "Deadpool") echo "deadpool" ;;
+    "Batman") echo "batman" ;;
+    "Spider-Man") echo "spiderman" ;;
+    "Tobey Maguire") echo "spiderman-toby-maguire" ;;
+    "Miles Morales Advanced Tech Suit") echo "spiderman-miles-morales" ;;
+    "Tom Holland Upgraded Suit") echo "spiderman-tom-holland" ;;
+    "Insomniac Advanced Suit") echo "spiderman-insomniac" ;;
+    "Andrew Garfield TASM 1") echo "spiderman-andrew-garfield" ;;
+    "Miles Morales Classic Suit") echo "spiderman-miles-classic" ;;
+    "Miles Morales Programmable Matter") echo "spiderman-programmable-matter" ;;
+    "Matrix") echo "matrix" ;;
+    "Red & Black") echo "redblack" ;;
+    "Monochrome") echo "monochrome" ;;
+    "Black Glass") echo "blackglass" ;;
+    *) echo "$x" ;;
+  esac
+}
+is_spiderman_variant(){
+  case "$1" in
+    spiderman-toby-maguire|spiderman-miles-morales|spiderman-tom-holland|spiderman-insomniac|spiderman-andrew-garfield|spiderman-miles-classic|spiderman-programmable-matter) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+preview_theme(){
+  # Lightweight preview: set wallpaper if available (non-destructive visual hint) and show notification.
+  # Full apply happens only on confirm (Enter in rofi returns selection).
+  local n="$1"
+  local wp="$RICE_ROOT/$n/wallpaper/wallpaper.png"
+  if [ -f "$wp" ] && command -v hyprctl >/dev/null 2>&1; then
+    # Preview wallpaper only when hyprpaper is running; don't restart services.
+    if pgrep -x hyprpaper >/dev/null 2>&1; then
+      hyprctl hyprpaper preload "$wp" >/dev/null 2>&1 || true
+      hyprctl hyprpaper wallpaper ",$wp" >/dev/null 2>&1 || true
+    fi
+  fi
+  if [ -f "$THEME_ROOT/$n/theme.json" ]; then
+    local desc
+    desc=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("name","")+" — "+d.get("description",""))' "$THEME_ROOT/$n/theme.json" 2>/dev/null || true)
+    [ -n "$desc" ] && notify "Preview: $desc"
+  else
+    notify "Preview: $n"
+  fi
+}
+
+apply_theme(){
+  local n="$1" cur="$2"
+  [ -n "$n" ] || return 1
+  if [ "$n" = "$cur" ]; then
+    notify "Already active: $n"
+    return 0
+  fi
+  log "switch requested: $cur -> $n"
+  if "$SWITCH" "$n" >>"$LOG" 2>&1; then
+    log "switch success: $n"
+    notify "Theme applied: $n"
+    return 0
+  else
+    log "switch failed: $n"
+    notify "Theme switch failed: $n (see $LOG)"
+    # switch-rice validates before applying; if it did apply partially, user can re-run.
+    return 1
+  fi
+}
+
+main(){
+  command -v rofi >/dev/null 2>&1 || { notify "rofi not installed"; exit 1; }
+  local cur entries chosen variant_entries variant n
+  cur=$(current_theme)
+  while true; do
+    entries=""
+    while IFS= read -r n; do
+      [ -n "$n" ] || continue
+      is_spiderman_variant "$n" && continue
+      entries+=$(theme_label "$n" "$cur")$'\n'
+    done < <(list_themes)
+
+    [ -n "$entries" ] || { notify "No themes found in $THEME_ROOT or $RICE_ROOT"; exit 1; }
+
+    chosen=$(printf '%s' "$entries" | rofi -dmenu -i -p "" \
+      -mesg "Themes" \
+      -theme "$HOME/.config/rofi/theme-selector.rasi" -no-custom -format 's' 2>>"$LOG") || exit 0
+
+    [ -n "$chosen" ] || exit 0
+    chosen=$(printf '%s' "$chosen" | sed 's/^[*> ]*//; s/ \[.*\]$//; s/[[:space:]]*$//')
+    [ -n "$chosen" ] || exit 0
+    chosen=$(name_to_id "$chosen")
+
+    if [ ! -d "$RICE_ROOT/$chosen" ]; then
+      notify "Unknown selection: $chosen"
+      log "unknown selection after map: $chosen"
+      exit 1
+    fi
+
+    if [ "$chosen" = "spiderman" ]; then
+      variant_entries=""
+      for n in spiderman-toby-maguire spiderman-miles-morales spiderman-tom-holland spiderman-insomniac spiderman-andrew-garfield spiderman-miles-classic spiderman-programmable-matter; do
+        variant_entries+=$(theme_label "$n" "$cur")$'\n'
+      done
+      variant=$(printf '%s' "$variant_entries" | rofi -dmenu -i -p "" \
+        -mesg "Themes" \
+        -theme "$HOME/.config/rofi/theme-selector.rasi" -no-custom -format 's' 2>>"$LOG") || continue
+      variant=$(printf '%s' "$variant" | sed 's/^[*> ]*//; s/ \[.*\]$//; s/[[:space:]]*$//')
+      [ -n "$variant" ] || continue
+      variant=$(name_to_id "$variant")
+      if ! is_spiderman_variant "$variant"; then
+        notify "Unknown Spider-Man variant: $variant"
+        log "unknown Spider-Man variant after map: $variant"
+        continue
+      fi
+      apply_theme "$variant" "$cur"
+      return
+    fi
+
+    apply_theme "$chosen" "$cur"
+    return
+  done
+}
+
+main "$@"

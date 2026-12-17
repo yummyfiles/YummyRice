@@ -1,0 +1,21 @@
+{
+  "id": "example",
+  "name": "Example",
+  "palette": {
+    "bg": "#000000",
+    "bg2": "#111111",
+    "surface": "#1a1a1a",
+    "surface2": "#222222",
+    "text": "#ffffff",
+    "text2": "#bbbbbb",
+    "accent": "#ff0000",
+    "accent2": "#00aaff",
+    "border": "#333333",
+    "selection": "#444444",
+    "error": "#ff5555",
+    "warning": "#ffaa00",
+    "success": "#55ff88"
+  },
+  "gtk": { "theme_name": "Adwaita-dark", "icon_theme": "Adwaita", "prefer_dark": true },
+  "meta": { "vscode_theme": "Default Dark Modern" }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "batman",
+  "name": "Batman",
+  "description": "Gotham night palette in armored black, graphite, and cool steel blue",
+  "palette": {
+    "bg": "#080b10",
+    "bg2": "#101722",
+    "surface": "#182230",
+    "surface2": "#232f40",
+    "text": "#e8edf3",
+    "text2": "#9eacbd",
+    "accent": "#72a9e8",
+    "accent2": "#c5d5e8",
+    "border": "#34465b",
+    "selection": "#1b2b40",
+    "error": "#e56a72",
+    "warning": "#d2c28e",
+    "success": "#79b6a1"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "batman",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#72a9e8",
+  "background": "#080b10",
+  "foreground": "#e8edf3"
+}

@@ -1,0 +1,45 @@
+{
+  "id": "spiderman-programmable-matter",
+  "name": "Miles Morales Programmable Matter",
+  "description": "A futuristic nano-lattice suit in black metal and pure-red glow",
+  "palette": {
+    "bg": "#050607",
+    "bg2": "#0b0d0f",
+    "surface": "#15181b",
+    "surface2": "#24282c",
+    "text": "#f3f4f5",
+    "text2": "#a5aaaf",
+    "accent": "#ff0000",
+    "accent2": "#ff3333",
+    "border": "#4b5055",
+    "selection": "#351012",
+    "error": "#ff2020",
+    "warning": "#d3d6d9",
+    "success": "#ff3333"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "spiderman-programmable-matter",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#ff0000",
+  "background": "#050607",
+  "foreground": "#f3f4f5"
+}

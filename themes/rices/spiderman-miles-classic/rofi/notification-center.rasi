@@ -1,0 +1,71 @@
+configuration {
+    show-icons: false;
+    font: "JetBrainsMono Nerd Font 11";
+}
+* {
+    bg: #08090b;
+    bg-alt: #111214;
+    item-bg: #111214;
+    selected-bg: #e51f34;
+    fg: #f3f3f4;
+    muted: #b6b6ba;
+    accent: #e51f34;
+    background-color: transparent;
+    text-color: @fg;
+}
+window {
+    location: center;
+    anchor: center;
+    width: 600px;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: #e51f34;
+    border-radius: 5px;
+    padding: 0;
+}
+mainbox {
+    padding: 18px;
+    spacing: 10px;
+    background-color: transparent;
+    children: [message, listview];
+}
+message {
+    background-color: @bg-alt;
+    padding: 10px 12px;
+    border-radius: 5px;
+}
+textbox {
+    background-color: transparent;
+    text-color: @accent;
+    font: "JetBrainsMono Nerd Font Bold 11";
+}
+listview {
+    lines: 14;
+    columns: 1;
+    fixed-height: false;
+    spacing: 4px;
+    scrollbar: true;
+    background-color: transparent;
+}
+element {
+    padding: 10px 12px;
+    border-radius: 5px;
+    background-color: @item-bg;
+    text-color: @fg;
+}
+element normal.normal, element alternate.normal {
+    background-color: @item-bg;
+    text-color: @fg;
+}
+element selected.normal {
+    background-color: @selected-bg;
+    text-color: #08090b;
+    border: 1px solid;
+    border-color: #e51f34;
+}
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+    vertical-align: 0.5;
+    highlight: bold #ff4052;
+}

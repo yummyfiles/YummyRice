@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# YummyRice installer bootstrap
+set -euo pipefail
+
+REPOSITORY="https://github.com/yummyfiles/YummyRice"
+BRANCH="main"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+INSTALLED_ROOT="$DATA_HOME/yummyrice/repo"
+SCRIPT_PATH="${BASH_SOURCE[0]:-}"
+
+usage() {
+	cat <<'EOF'
+Usage: install-yummyrice [--yes] [--theme ID] [installer options]
+
+Install YummyRice from a local checkout, or bootstrap it directly from GitHub.
+Use install-yummyrice --update to refresh the bundled installer from GitHub.
+Run install-yummyrice --help for all installer options.
+EOF
+}
+
+fetch_and_run() {
+	local temp_root archive_url source_root
+	temp_root="$(mktemp -d "${TMPDIR:-/tmp}/yummyrice-bootstrap.XXXXXX")"
+	trap 'rm -rf -- "$temp_root"' EXIT
+	archive_url="$REPOSITORY/archive/refs/heads/$BRANCH.tar.gz"
+	if command -v curl >/dev/null 2>&1; then
+		curl --fail --location --retry 3 --silent --show-error "$archive_url" -o "$temp_root/repository.tar.gz"
+	elif command -v wget >/dev/null 2>&1; then
+		wget --quiet "$archive_url" -O "$temp_root/repository.tar.gz"
+	else
+		printf 'error: install-yummyrice needs curl or wget to download YummyRice.\n' >&2
+		return 1
+	fi
+	mkdir -p "$temp_root/source"
+	tar -xzf "$temp_root/repository.tar.gz" --strip-components=1 -C "$temp_root/source"
+	source_root="$temp_root/source"
+	[[ -x "$source_root/bin/yummyrice-install" ]] || {
+		printf 'error: the downloaded YummyRice archive is incomplete.\n' >&2
+		return 1
+	}
+	bash "$source_root/install-yummyrice" "$@"
+}
+
+if [[ "${1:-}" == "--update" ]]; then
+	shift
+	fetch_and_run "$@"
+	exit $?
+fi
+
+if [[ -n "$SCRIPT_PATH" && -f "$SCRIPT_PATH" ]]; then
+	SOURCE_ROOT="$(cd "$(dirname "$SCRIPT_PATH")" && pwd -P)"
+	if [[ -x "$SOURCE_ROOT/bin/yummyrice-install" ]]; then
+		exec "$SOURCE_ROOT/bin/yummyrice-install" "$@"
+	fi
+fi
+
+if [[ -x "$INSTALLED_ROOT/bin/yummyrice-install" ]]; then
+	exec "$INSTALLED_ROOT/bin/yummyrice-install" "$@"
+fi
+
+if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
+	usage
+	exit 0
+fi
+
+fetch_and_run "$@"

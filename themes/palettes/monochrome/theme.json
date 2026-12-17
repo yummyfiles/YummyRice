@@ -1,0 +1,45 @@
+{
+  "id": "monochrome",
+  "name": "Monochrome",
+  "description": "Pure black and white, high-contrast minimal",
+  "palette": {
+    "bg": "#000000",
+    "bg2": "#0a0a0a",
+    "surface": "#141414",
+    "surface2": "#1f1f1f",
+    "text": "#f2f2f2",
+    "text2": "#bdbdbd",
+    "accent": "#ffffff",
+    "accent2": "#d0d0d0",
+    "border": "#3a3a3a",
+    "selection": "#2a2a2a",
+    "error": "#ffffff",
+    "warning": "#d0d0d0",
+    "success": "#ffffff"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "monochrome",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#ffffff",
+  "background": "#000000",
+  "foreground": "#f2f2f2"
+}

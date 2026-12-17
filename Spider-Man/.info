@@ -1,2 +1,5 @@
 name: Spider-Man
-desc: Spider Man rice for Hyprland
+id: spiderman
+status: integrated
+source: ../themes/rices/spiderman
+desc: Cinematic red and blue Spider-Man theme with selectable variants

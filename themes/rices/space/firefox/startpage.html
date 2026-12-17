@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<style>
+  :root {
+    --bg: #090611;
+    --fg: #f4efff;
+    --dim: #bdb1d4;
+    --accent: #c77dff;
+    --font: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--fg);
+    font-family: var(--font);
+  }
+  body {
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wrap { text-align: center; padding: 24px; }
+  .time {
+    font-size: clamp(56px, 10vw, 112px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--fg);
+  }
+  .date {
+    margin-top: 18px;
+    font-size: clamp(12px, 2vw, 16px);
+    letter-spacing: 0.28em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+  .dot { color: var(--accent); }
+</style>
+</head>
+<body>
+  <main class="wrap" aria-label="Startpage">
+    <div class="time" id="time">00:00</div>
+    <div class="date" id="date"></div>
+  </main>
+<script>
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function tick(){
+    const d = new Date();
+    let h = d.getHours();
+    const m = pad(d.getMinutes());
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) h = 12;
+    document.getElementById('time').innerHTML = pad(h) + '<span class="dot">:</span>' + m + ' <span style="font-size:0.45em;letter-spacing:0.12em;color:var(--dim)">' + ampm + '</span>';
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('date').textContent = days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate();
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+/* hyprland-plus :: clean floating bar, cyan accent, restrained */
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar {
+  background: rgba(12, 18, 26, 0.92);
+  color: #d6e6f2;
+  border: 1px solid #24384a;
+  border-radius: 10px;
+}
+#custom-brand {
+  color: #7fe7ff;
+  padding: 0 14px;
+  font-weight: 700;
+}
+#workspaces { padding: 0 6px; }
+#workspaces button {
+  padding: 0 8px; margin: 4px 2px; color: #6b8599; background: transparent; border-radius: 6px;
+}
+#workspaces button.active {
+  color: #08131a;
+  background: #5fd8f2;
+}
+#workspaces button:hover { color: #d6e6f2; background: #162433; }
+#window { color: #9bb2c6; padding: 0 12px; }
+#pulseaudio, #network, #battery, #clock {
+  padding: 0 12px; color: #b7cad8;
+}
+#network { color: #7fe7ff; }
+#clock { color: #e8f5ff; font-weight: 600; }
+#pulseaudio.muted, #network.disconnected { color: #6b8599; }
+#battery.warning { color: #ffd166; }
+#battery.critical { color: #ff8a8a; }
+#custom-power { color: #5fd8f2; padding: 0 14px 0 10px; font-size: 14px; }
+#custom-power:hover { color: #7fe7ff; }

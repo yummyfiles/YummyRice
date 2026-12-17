@@ -1,0 +1,11 @@
+configuration { show-icons:false; font:"JetBrainsMono Nerd Font 11"; }
+* { bg:#1e1e2e; bg-alt:#181825; surface:#313244; fg:#cdd6f4; fg-muted:#a6adc8; accent:#cba6f7; background-color:transparent; text-color:@fg; }
+window { location:center; anchor:center; width:420px; background-color:@bg; border:2px solid; border-color:#cba6f7; border-radius:16px; padding:0; }
+mainbox { padding:20px; spacing:14px; background-color:transparent; children:[message,listview]; }
+message { background-color:transparent; padding:0 0 4px 0; }
+textbox { background-color:transparent; text-color:@accent; font:"JetBrainsMono Nerd Font Bold 13"; horizontal-align:0.5; }
+listview { lines:12; columns:1; fixed-height:false; spacing:6px; scrollbar:true; background-color:transparent; }
+element { padding:12px 14px; border-radius:10px; background-color:@bg-alt; text-color:@fg; }
+element normal.normal, element alternate.normal { background-color:@bg-alt; text-color:@fg; }
+element selected.normal { background-color:@surface; text-color:#cdd6f4; border:1px solid; border-color:#cba6f7; }
+element-text { background-color:transparent; text-color:inherit; horizontal-align:0.0; vertical-align:0.5; highlight:bold #89b4fa; }

@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# YummyRice uninstaller
+set -euo pipefail
+
+HOME_ROOT="${YUMMYRICE_TARGET_HOME:-$HOME}"
+SOURCE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+if [[ ! -x "$SOURCE_ROOT/bin/yummyrice-install" ]]; then
+	SOURCE_ROOT="${XDG_DATA_HOME:-$HOME_ROOT/.local/share}/yummyrice/repo"
+fi
+SCRIPT_ROOT="$HOME_ROOT/.config/scripts"
+
+printf 'This detaches the active YummyRice theme and removes YummyRice launcher commands.\n'
+printf 'Theme files, user settings, installed packages, and backups will be kept.\n'
+if [[ -t 0 ]]; then
+	read -r -p 'Continue? [y/N] ' answer
+	[[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]] || exit 0
+else
+	printf 'error: run uninstall-yummyrice in a terminal to confirm.\n' >&2
+	exit 1
+fi
+
+if [[ -x "$SCRIPT_ROOT/switch-rice" ]]; then
+	HOME="$HOME_ROOT" "$SCRIPT_ROOT/switch-rice" --detach
+fi
+
+for path in "$HOME_ROOT/.local/bin/install-yummyrice" "$HOME_ROOT/.local/bin/uninstall-yummyrice" "$HOME_ROOT/.local/bin/dotfiles-setup"; do
+	if [[ -f "$path" ]] && { grep -Fq 'YummyRice installer bootstrap' "$path" || grep -Fq 'YummyRice uninstaller' "$path" || grep -Fq 'YummyRice theme helper' "$path"; }; then
+		rm -f -- "$path"
+	fi
+done
+
+for path in /usr/local/bin/install-yummyrice /usr/local/bin/uninstall-yummyrice /usr/local/bin/dotfiles-setup; do
+	if [[ -f "$path" ]] && { grep -Fq 'YummyRice installer bootstrap' "$path" || grep -Fq 'YummyRice uninstaller' "$path" || grep -Fq 'YummyRice theme helper' "$path"; }; then
+		if (( EUID == 0 )); then
+			rm -f -- "$path"
+		elif command -v sudo >/dev/null 2>&1; then
+			sudo rm -f -- "$path"
+		elif command -v doas >/dev/null 2>&1; then
+			doas rm -f -- "$path"
+		else
+			printf 'Preserved %s; remove it with administrator privileges if desired.\n' "$path"
+		fi
+	fi
+done
+
+printf 'YummyRice launchers removed. Theme files and backup data remain under %s.\n' "$HOME_ROOT/.config"

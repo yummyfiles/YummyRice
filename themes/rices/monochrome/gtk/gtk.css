@@ -1,0 +1,45 @@
+/* yummyfiles theme: monochrome (generated from palette) */
+@define-color theme_bg_color #000000;
+@define-color theme_fg_color #f2f2f2;
+@define-color theme_base_color #0a0a0a;
+@define-color theme_text_color #f2f2f2;
+@define-color theme_selected_bg_color #ffffff;
+@define-color theme_selected_fg_color #000000;
+@define-color borders #3a3a3a;
+@define-color insensitive_fg_color #bdbdbd;
+@define-color warning_color #d0d0d0;
+@define-color error_color #ffffff;
+@define-color success_color #ffffff;
+
+window.background, .background { background-color: #000000; color: #f2f2f2; }
+headerbar, .titlebar { background-color: #0a0a0a; color: #f2f2f2; border-bottom: 1px solid #3a3a3a; box-shadow: none; min-height: 36px; }
+headerbar:backdrop, .titlebar:backdrop { background-color: #000000; color: #bdbdbd; }
+.view, textview, textview > text, iconview, .view text { background-color: #0a0a0a; color: #f2f2f2; caret-color: #ffffff; }
+.view:selected, .view:selected:focus, iconview:selected, flowboxchild:selected, modelbutton.flat:selected { background-color: #2a2a2a; color: #f2f2f2; }
+.view:hover:not(:selected) { background-color: #141414; }
+selection { background-color: #2a2a2a; color: #f2f2f2; }
+button { background-image: none; background-color: #141414; color: #f2f2f2; border: 1px solid #3a3a3a; border-radius: 8px; box-shadow: none; }
+button:hover { background-color: #1f1f1f; color: #f2f2f2; }
+button:checked, button.suggested-action { background-color: #ffffff; color: #000000; border-color: #ffffff; }
+button.destructive-action { background-color: #ffffff; color: #000000; }
+entry, spinbutton, searchentry { background-color: #0a0a0a; color: #f2f2f2; border: 1px solid #3a3a3a; border-radius: 8px; box-shadow: none; caret-color: #ffffff; }
+entry:focus, spinbutton:focus, searchentry:focus { border-color: #ffffff; box-shadow: 0 0 0 1px #ffffff; }
+popover, popover > contents, menu, .menu, .context-menu { background-color: #141414; color: #f2f2f2; border: 1px solid #3a3a3a; border-radius: 10px; }
+menuitem, modelbutton { color: #f2f2f2; padding: 6px 10px; border-radius: 6px; }
+menuitem:hover, modelbutton:hover { background-color: #2a2a2a; color: #f2f2f2; }
+scrollbar slider { background-color: #3a3a3a; border-radius: 999px; min-width: 6px; min-height: 6px; }
+scrollbar slider:hover { background-color: #d0d0d0; }
+tooltip, tooltip.background, .tooltip, window.tooltip, window.background.tooltip { background-color: #141414; color: #f2f2f2; border: 1px solid #3a3a3a; border-radius: 8px; box-shadow: none; outline: none; background-clip: padding-box; }
+.sidebar, placessidebar, .navigation-sidebar, list.navigation-sidebar { background-color: #0a0a0a; color: #f2f2f2; }
+.sidebar row:selected, placessidebar row:selected, .navigation-sidebar row:selected { background-color: #2a2a2a; color: #f2f2f2; }
+notebook > header { background-color: #0a0a0a; border-bottom: 1px solid #3a3a3a; }
+notebook > header tab { color: #bdbdbd; padding: 6px 12px; }
+notebook > header tab:checked { color: #f2f2f2; box-shadow: inset 0 -2px #ffffff; }
+check, radio { background-color: #0a0a0a; color: #f2f2f2; border: 1px solid #3a3a3a; }
+check:checked, radio:checked { background-color: #ffffff; color: #000000; border-color: #ffffff; }
+switch { background-color: #3a3a3a; border-radius: 999px; }
+switch:checked { background-color: #ffffff; }
+switch slider { background-color: #f2f2f2; border-radius: 999px; }
+progressbar trough, scale trough { background-color: #1f1f1f; border-radius: 999px; min-height: 6px; }
+progressbar progress, scale highlight { background-color: #ffffff; border-radius: 999px; }
+.level-bar block.filled { background-color: #ffffff; }

@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# switch-rice -- point ~/.config at one rice, then reload.
+#
+#   switch-rice <name>     activate a rice
+#   switch-rice --list     list available rices
+#   switch-rice --current  print the active rice
+#   switch-rice --detach   remove all links, restore stashed originals
+set -euo pipefail
+
+# shellcheck source=rice-common.sh
+. "$(dirname "$(readlink -f "$0")")/rice-common.sh"
+
+usage() {
+	sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+[ $# -ge 1 ] || { usage; exit 1; }
+
+case "$1" in
+	--list|-l)
+		list_rice_names | while read -r n; do
+			[ "$(current_rice)" = "$n" ] && printf '  \033[32m* %s\033[0m\n' "$n" || printf '    %s\n' "$n"
+		done
+		exit 0
+		;;
+	--current)
+		c=$(current_rice)
+		[ -n "$c" ] && c_ok "$c" || c_dim "none"
+		exit 0
+		;;
+	--detach|-d)
+		detach_rice
+		# no reload: there is no rice config left to reload, and the
+		# restored originals own whatever starts next.
+		c_ok "detached; stashed originals restored"
+		exit 0
+		;;
+	-h|--help)
+		usage
+		exit 0
+		;;
+esac
+
+name=$(require_rice "$1")
+dir="$RICE_ROOT/$name"
+
+# Regenerate derived app configs from shared palette (best-effort, keeps rice files source-first).
+if [ -x "$HOME/.config/scripts/theme-generate" ]; then
+	"$HOME/.config/scripts/theme-generate" "$name" >/dev/null 2>&1 || c_warn "  theme-generate failed (continuing with existing files)"
+fi
+
+# --- refuse to activate anything that does not pass validation --------------
+if ! validate_rice "$name"; then
+	die "'$name' failed validation -- nothing was changed"
+fi
+
+was=$(current_rice)
+if [ "$was" = "$name" ]; then
+	c_warn "already active: $name -- reloading anyway"
+else
+	apply_rice "$name"
+	[ -n "$was" ] && c_dim "  was: $was"
+	c_ok "switched to $name"
+fi
+
+apply_live
+
+# report anything the compositor actually complained about
+# (configerrors emits blank lines even when clean, so strip before testing)
+if command -v hyprctl >/dev/null 2>&1; then
+	errs=$(timeout 5 hyprctl configerrors 2>/dev/null | tr -d '[:space:]' || true)
+	if [ -n "${errs:-}" ]; then
+		c_bad "hyprland reported config errors:"
+		timeout 5 hyprctl configerrors 2>/dev/null | sed '/^[[:space:]]*$/d;s/^/    /' || true
+		exit 1
+	fi
+fi
+c_ok "ok"

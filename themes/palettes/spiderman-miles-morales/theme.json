@@ -1,0 +1,45 @@
+{
+  "id": "spiderman-miles-morales",
+  "name": "Miles Morales Advanced Tech Suit",
+  "description": "Advanced Tech Suit palette: glowing pure red over metallic black",
+  "palette": {
+    "bg": "#08090a",
+    "bg2": "#111315",
+    "surface": "#1c1f21",
+    "surface2": "#292d30",
+    "text": "#f0f1f2",
+    "text2": "#aeb2b5",
+    "accent": "#ff0000",
+    "accent2": "#cc1018",
+    "border": "#484b4e",
+    "selection": "#3a1014",
+    "error": "#ff2020",
+    "warning": "#c2c5c7",
+    "success": "#aeb2b5"
+  },
+  "gtk": {
+    "theme_name": "Adwaita-dark",
+    "icon_theme": "Adwaita",
+    "prefer_dark": true,
+    "cursor_theme": "default",
+    "font": "JetBrainsMono Nerd Font 10"
+  },
+  "meta": {
+    "vscode_theme": "Default Dark Modern",
+    "wallpaper": "wallpaper/wallpaper.png"
+  },
+  "source_rice": "spiderman-miles-morales",
+  "components": [
+    "hypr/hyprland.lua",
+    "waybar/config.jsonc",
+    "waybar/style.css",
+    "kitty/kitty.conf",
+    "rofi/config.rasi",
+    "mako/config",
+    "hypr/hyprpaper.conf",
+    "wallpaper/wallpaper.png"
+  ],
+  "accent": "#ff0000",
+  "background": "#08090a",
+  "foreground": "#f0f1f2"
+}
