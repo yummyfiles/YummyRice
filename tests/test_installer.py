@@ -54,6 +54,13 @@ class InstallerTests(unittest.TestCase):
                 root = home / ".config/rices" / theme
                 self.assertTrue((root / "fastfetch/config.jsonc").is_file(), theme)
                 self.assertTrue((root / "hypr/hyprpaper.conf").is_file(), theme)
+                waybar_config = json.loads(
+                    (root / "waybar/config.jsonc").read_text(encoding="utf-8")
+                )
+                self.assertTrue(
+                    waybar_config["hyprland/workspaces"]["disable-scroll"],
+                    theme,
+                )
                 self.assertIn(
                     str(home / ".config/scripts/power-menu"),
                     (root / "waybar/config.jsonc").read_text(encoding="utf-8"),
@@ -62,6 +69,9 @@ class InstallerTests(unittest.TestCase):
                 profile_content = (root / "hypr/hyprland.lua").read_text(encoding="utf-8")
                 self.assertIn('exec_cmd("xdg-open about:blank")', profile_content, theme)
                 self.assertNotIn("flatpak run app.zen_browser.zen", profile_content, theme)
+                self.assertIn("for i = 1, 5 do", profile_content, theme)
+                self.assertNotIn('workspace = "e+1"', profile_content, theme)
+                self.assertNotIn('workspace = "e-1"', profile_content, theme)
 
             for theme in ("blackglass", "catppuccin"):
                 root = home / ".config/rices" / theme / "waybar"

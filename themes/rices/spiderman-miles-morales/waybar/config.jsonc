@@ -24,6 +24,7 @@
   "hyprland/workspaces": {
     "format": "{id}",
     "on-click": "activate",
+    "disable-scroll": true,
     "all-outputs": true,
     "persistent-workspaces": {
       "*": 5
