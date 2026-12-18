@@ -12,7 +12,7 @@ window#waybar {
   background: transparent;
   color: #ececef;
 }
-#custom-brand, #clock, #pulseaudio, #network, #custom-power {
+#custom-brand, #clock, #pulseaudio, #network, #custom-notifications, #custom-power {
   background: rgba(14,14,16,0.76);
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 999px;
@@ -39,6 +39,7 @@ window#waybar {
 #workspaces button:hover { color: #ffffff; background: rgba(255,255,255,0.09); }
 #clock { color: #ffffff; padding: 0 18px; font-weight: 600; }
 #pulseaudio, #network { padding: 0 12px; color: rgba(255,255,255,0.78); }
+#custom-notifications { color: rgba(255,255,255,0.9); padding: 0 14px; font-size: 14px; }
 #pulseaudio.muted, #network.disconnected { color: rgba(255,255,255,0.38); }
 #custom-power {
   color: rgba(255,255,255,0.9);
@@ -46,7 +47,7 @@ window#waybar {
   font-size: 14px;
   transition: background-color 140ms ease, color 140ms ease;
 }
-#custom-brand:hover, #clock:hover, #pulseaudio:hover, #network:hover, #custom-power:hover {
+#custom-brand:hover, #clock:hover, #pulseaudio:hover, #network:hover, #custom-notifications:hover, #custom-power:hover {
   background: rgba(255,255,255,0.10);
   color: #ffffff;
 }

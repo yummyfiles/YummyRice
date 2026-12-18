@@ -403,8 +403,11 @@ def open_hub():
             screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )
     window = Gtk.Window(title="Wallpaper Hub")
-    window.set_default_size(1120, 720)
+    window.set_default_size(960, 640)
     window.set_position(Gtk.WindowPosition.CENTER)
+    window.set_type_hint(Gdk.WindowTypeHint.DIALOG)
+    window.set_skip_taskbar_hint(True)
+    window.set_keep_above(True)
     outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
     outer.set_border_width(14)
     window.add(outer)
@@ -785,8 +788,17 @@ def open_hub():
     refresh()
     if listing.get_row_at_index(0):
         listing.select_row(listing.get_row_at_index(0))
+
+    def close_on_escape(_, event):
+        if event.keyval == Gdk.KEY_Escape:
+            window.destroy()
+            return True
+        return False
+
+    window.connect("key-press-event", close_on_escape)
     window.connect("destroy", Gtk.main_quit)
     window.show_all()
+    window.present()
     Gtk.main()
 
 

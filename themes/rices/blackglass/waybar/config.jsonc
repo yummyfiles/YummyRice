@@ -15,6 +15,7 @@
     "clock"
   ],
   "modules-right": [
+    "custom/notifications",
     "pulseaudio",
     "network",
     "custom/power"
@@ -71,5 +72,10 @@
     "format": "\u23fb",
     "tooltip": false,
     "on-click": "power-menu"
+  },
+  "custom/notifications": {
+    "format": "\uf0f3",
+    "tooltip": false,
+    "on-click": "notification-center"
   }
 }

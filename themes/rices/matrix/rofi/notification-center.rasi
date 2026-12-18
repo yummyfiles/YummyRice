@@ -14,13 +14,14 @@ configuration {
     text-color: @fg;
 }
 window {
-    location: center;
-    anchor: center;
-    width: 560px;
+    location: east;
+    anchor: east;
+    width: 420px;
+    height: 100%;
     background-color: @bg;
     border: 1px solid;
     border-color: #00ff41;
-    border-radius: 2px;
+    border-radius: 0px;
     padding: 0;
 }
 mainbox {
@@ -40,7 +41,7 @@ textbox {
     font: "JetBrainsMono Nerd Font Bold 11";
 }
 listview {
-    lines: 14;
+    lines: 24;
     columns: 1;
     fixed-height: false;
     spacing: 4px;

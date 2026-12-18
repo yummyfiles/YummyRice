@@ -37,10 +37,10 @@ The wallpapers included here are generated from the theme palettes. I haven't in
 - **One theme selector:** press **Super+T**. Spider-Man variants are grouped under Spider-Man.
 - **Theme-specific motion:** Hyprland transitions and small bits of UI feedback that fit each theme.
 - **Waybar:** Black Glass and Catppuccin get floating pill layouts; the other themes keep their own bar styles.
-- **Notification center:** press **Super+N** for current notifications and Mako's dismissed history. It groups by app, shows the time, and lets me clear or restore notifications. It's one shared center using Mako—not another daemon. Mako's history is in memory, so it may disappear when Mako restarts.
+- **Notification center:** press **Super+N**, or click the bell pill in the Black Glass Waybar, for current notifications and Mako's dismissed history in a right-side sidebar. It groups by app, shows the time, and lets me clear or restore notifications. It's one shared center using Mako—not another daemon. Mako's history is in memory, so it may disappear when Mako restarts.
 - **Fastfetch:** each theme has its own look, and switching themes updates the active config.
 - **App theming:** generated settings for GTK, Qt/Kvantum, Rofi, Kitty, Mako, and the other supported apps.
-- **Wallpaper Hub:** press **Super+W** to preview, search, filter, favorite, assign, and randomize wallpapers for each theme.
+- **Wallpaper Hub:** press **Super+W** to open its compact popup and preview, search, filter, favorite, assign, and randomize wallpapers for each theme.
 - **Safe switching:** the installer backs up conflicting files, keeps existing wallpapers by default, and can be run again.
 
 Some apps only reload their settings when they restart. I leave those alone instead of force-closing them.
@@ -82,8 +82,8 @@ If setup installs or upgrades Hyprland, log out and back in to start the new ses
 ## // SWITCHING AND UPDATING
 
 - Press **Super+T** to pick a theme.
-- Press **Super+N** to open the notification center.
-- Press **Super+W** to open Wallpaper Hub.
+- Press **Super+N** or click Black Glass's Waybar bell to open the notification sidebar.
+- Press **Super+W** to open the Wallpaper Hub popup.
 - Run `list-rices` or `dotfiles-setup list` to see the theme IDs.
 - Run `switch-rice THEME_ID` or `dotfiles-setup use THEME_ID` to switch from a terminal.
 - Run `current-rice` or `dotfiles-setup current` to see what's active.

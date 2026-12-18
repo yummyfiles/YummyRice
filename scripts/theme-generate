@@ -209,7 +209,7 @@ def gen_notification_center(theme,d,experience):
     spec=experience.get('notification',{})
     style=spec.get('style','standard')
     radius=int(spec.get('radius',8))
-    width=int(spec.get('width',600))
+    width=min(int(spec.get('width',600)),420)
     strict=d.get('strict_palette',False)
     if style == 'glass':
         bg='rgba(10,10,12,0.84)'
@@ -288,13 +288,14 @@ def gen_notification_center(theme,d,experience):
     text-color: @fg;
 }}
 window {{
-    location: center;
-    anchor: center;
+    location: east;
+    anchor: east;
     width: {width}px;
+    height: 100%;
     background-color: @bg;
     border: {border_size}px solid;
     border-color: {border};
-    border-radius: {radius}px;
+    border-radius: 0px;
     padding: 0;
 }}
 mainbox {{
@@ -314,7 +315,7 @@ textbox {{
     font: "JetBrainsMono Nerd Font Bold 11";
 }}
 listview {{
-    lines: 14;
+    lines: 24;
     columns: 1;
     fixed-height: false;
     spacing: 4px;
@@ -429,6 +430,7 @@ def gen_fastfetch(theme,d,experience):
 def gen_waybar(theme,d,experience):
     style=experience.get('waybar')
     power_command=str(pathlib.Path.home()/'.config/scripts/power-menu')
+    notification_command=str(pathlib.Path.home()/'.config/scripts/notification-center')
     if style not in ('blackglass-pill','catppuccin-pill'):
         path=RICE_ROOT/theme/'waybar/config.jsonc'
         content=path.read_text(encoding='utf-8')
@@ -482,6 +484,12 @@ def gen_waybar(theme,d,experience):
         'custom/power':{'format':'\u23fb','tooltip':False,'on-click':power_command}
     }
     if glass:
+        config['modules-right'].insert(0,'custom/notifications')
+        config['custom/notifications']={
+            'format':'\uf0f3',
+            'tooltip':False,
+            'on-click':notification_command
+        }
         css=f'''/* Black Glass: separate, quiet glass pills. */
 * {{
   font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
@@ -496,7 +504,7 @@ window#waybar {{
   background: transparent;
   color: {pal['text']};
 }}
-#custom-brand, #clock, #pulseaudio, #network, #custom-power {{
+#custom-brand, #clock, #pulseaudio, #network, #custom-notifications, #custom-power {{
   background: rgba(14,14,16,0.76);
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 999px;
@@ -523,6 +531,7 @@ window#waybar {{
 #workspaces button:hover {{ color: #ffffff; background: rgba(255,255,255,0.09); }}
 #clock {{ color: #ffffff; padding: 0 18px; font-weight: 600; }}
 #pulseaudio, #network {{ padding: 0 12px; color: rgba(255,255,255,0.78); }}
+#custom-notifications {{ color: rgba(255,255,255,0.9); padding: 0 14px; font-size: 14px; }}
 #pulseaudio.muted, #network.disconnected {{ color: rgba(255,255,255,0.38); }}
 #custom-power {{
   color: rgba(255,255,255,0.9);
@@ -530,7 +539,7 @@ window#waybar {{
   font-size: 14px;
   transition: background-color 140ms ease, color 140ms ease;
 }}
-#custom-brand:hover, #clock:hover, #pulseaudio:hover, #network:hover, #custom-power:hover {{
+#custom-brand:hover, #clock:hover, #pulseaudio:hover, #network:hover, #custom-notifications:hover, #custom-power:hover {{
   background: rgba(255,255,255,0.10);
   color: #ffffff;
 }}

@@ -261,8 +261,20 @@ class WallpaperHubTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             hyprpaper = (rice / "hypr/hyprpaper.conf").read_text(encoding="utf-8")
             hyprlock = (rice / "hyprlock/hyprlock.conf").read_text(encoding="utf-8")
+            waybar = json.loads((rice / "waybar/config.jsonc").read_text(encoding="utf-8"))
+            waybar_style = (rice / "waybar/style.css").read_text(encoding="utf-8")
+            notification_center = (rice / "rofi/notification-center.rasi").read_text(encoding="utf-8")
             self.assertIn(str(assigned), hyprpaper)
             self.assertIn(str(assigned), hyprlock)
+            self.assertIn("custom/notifications", waybar["modules-right"])
+            self.assertEqual(
+                waybar["custom/notifications"]["on-click"],
+                str(home / ".config/scripts/notification-center"),
+            )
+            self.assertIn("#custom-notifications", waybar_style)
+            self.assertIn("border-radius: 999px;", waybar_style)
+            self.assertIn("location: east;", notification_center)
+            self.assertIn("height: 100%;", notification_center)
 
 
 if __name__ == "__main__":
