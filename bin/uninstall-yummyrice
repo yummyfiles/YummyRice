@@ -23,14 +23,14 @@ if [[ -x "$SCRIPT_ROOT/switch-rice" ]]; then
 	HOME="$HOME_ROOT" "$SCRIPT_ROOT/switch-rice" --detach
 fi
 
-for path in "$HOME_ROOT/.local/bin/install-yummyrice" "$HOME_ROOT/.local/bin/uninstall-yummyrice" "$HOME_ROOT/.local/bin/dotfiles-setup"; do
-	if [[ -f "$path" ]] && { grep -Fq 'YummyRice installer bootstrap' "$path" || grep -Fq 'YummyRice uninstaller' "$path" || grep -Fq 'YummyRice theme helper' "$path"; }; then
+for path in "$HOME_ROOT/.local/bin/install-yummyrice" "$HOME_ROOT/.local/bin/uninstall-yummyrice" "$HOME_ROOT/.local/bin/dotfiles-setup" "$HOME_ROOT/.local/bin/wallpaper-hub"; do
+	if [[ -f "$path" ]] && { grep -Fq 'YummyRice installer bootstrap' "$path" || grep -Fq 'YummyRice uninstaller' "$path" || grep -Fq 'YummyRice theme helper' "$path" || grep -Fq 'YummyRice wallpaper hub' "$path"; }; then
 		rm -f -- "$path"
 	fi
 done
 
-for path in /usr/local/bin/install-yummyrice /usr/local/bin/uninstall-yummyrice /usr/local/bin/dotfiles-setup; do
-	if [[ -f "$path" ]] && { grep -Fq 'YummyRice installer bootstrap' "$path" || grep -Fq 'YummyRice uninstaller' "$path" || grep -Fq 'YummyRice theme helper' "$path"; }; then
+for path in /usr/local/bin/install-yummyrice /usr/local/bin/uninstall-yummyrice /usr/local/bin/dotfiles-setup /usr/local/bin/wallpaper-hub; do
+	if [[ -f "$path" ]] && { grep -Fq 'YummyRice installer bootstrap' "$path" || grep -Fq 'YummyRice uninstaller' "$path" || grep -Fq 'YummyRice theme helper' "$path" || grep -Fq 'YummyRice wallpaper hub' "$path"; }; then
 		if (( EUID == 0 )); then
 			rm -f -- "$path"
 		elif command -v sudo >/dev/null 2>&1; then

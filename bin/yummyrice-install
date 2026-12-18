@@ -392,16 +392,19 @@ install_launchers() {
 		"$ROOT/install-yummyrice"
 		"$ROOT/bin/uninstall-yummyrice"
 		"$ROOT/bin/dotfiles-setup"
+		"$ROOT/scripts/wallpaper-hub"
 	)
 	local -a destinations=(
 		"$local_bin/install-yummyrice"
 		"$local_bin/uninstall-yummyrice"
 		"$local_bin/dotfiles-setup"
+		"$local_bin/wallpaper-hub"
 	)
 	local -a markers=(
 		"YummyRice installer bootstrap"
 		"YummyRice uninstaller"
 		"YummyRice theme helper"
+		"YummyRice wallpaper hub"
 	)
 	mkdir -p "$local_bin"
 	for i in "${!sources[@]}"; do
@@ -425,6 +428,7 @@ install_launchers() {
 		"$system_bin/install-yummyrice"
 		"$system_bin/uninstall-yummyrice"
 		"$system_bin/dotfiles-setup"
+		"$system_bin/wallpaper-hub"
 	)
 	for i in "${!sources[@]}"; do
 		source="${sources[$i]}"

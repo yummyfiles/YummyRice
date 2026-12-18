@@ -40,13 +40,14 @@ The wallpapers included here are generated from the theme palettes. I haven't in
 - **Notification center:** press **Super+N** for current notifications and Mako's dismissed history. It groups by app, shows the time, and lets me clear or restore notifications. It's one shared center using Mako—not another daemon. Mako's history is in memory, so it may disappear when Mako restarts.
 - **Fastfetch:** each theme has its own look, and switching themes updates the active config.
 - **App theming:** generated settings for GTK, Qt/Kvantum, Rofi, Kitty, Mako, and the other supported apps.
+- **Wallpaper Hub:** press **Super+W** to preview, search, filter, favorite, assign, and randomize wallpapers for each theme.
 - **Safe switching:** the installer backs up conflicting files, keeps existing wallpapers by default, and can be run again.
 
 Some apps only reload their settings when they restart. I leave those alone instead of force-closing them.
 
 ## // INSTALL
 
-Right now, YummyRice supports Arch Linux and compatible pacman-based systems with Hyprland **0.56 or newer**. The installer pulls in the required packages, all 17 themes, their configs and assets, and the theme tools.
+Right now, YummyRice supports Arch Linux and compatible pacman-based systems with Hyprland **0.56 or newer**. The installer pulls in the required packages, including GTK 3 and Python GObject for Wallpaper Hub, all 17 themes, their configs and assets, and the theme tools.
 
 No need to clone the repo first:
 
@@ -82,18 +83,31 @@ If setup installs or upgrades Hyprland, log out and back in to start the new ses
 
 - Press **Super+T** to pick a theme.
 - Press **Super+N** to open the notification center.
+- Press **Super+W** to open Wallpaper Hub.
 - Run `list-rices` or `dotfiles-setup list` to see the theme IDs.
 - Run `switch-rice THEME_ID` or `dotfiles-setup use THEME_ID` to switch from a terminal.
 - Run `current-rice` or `dotfiles-setup current` to see what's active.
 - Run `install-yummyrice --update` to grab the latest version and update the install.
 
-The selector switches the active theme's configs and wallpaper together. Fastfetch follows the active theme automatically.
+The selector switches the active theme's configs and its saved wallpaper together. Fastfetch follows the active theme automatically.
+
+## // WALLPAPERS
+
+Wallpaper Hub shows the existing theme backgrounds and anything I import or register. Select one to preview it and see its theme and licensing details. Search and the license/theme filters help narrow the list.
+
+- **Use for current theme** saves the selected local image for the active theme and applies it. **Assign to selected theme** saves it for another theme; that assignment is applied the next time I switch to it.
+- **Random for current theme** picks from local wallpapers for that theme, including unassigned imports.
+- **Import image** adds a reference to a file already on my computer. It does not move, edit, or delete the original.
+- **Add source entry** saves the creator, original URL, license details, and redistribution status I provide. It does not download anything. For download-only entries, I have to press **Download from source**; the hub uses the saved HTTPS source, rejects redirects to other hosts, verifies the image, and stores its own copy under `${XDG_DATA_HOME:-~/.local/share}/yummyrice/wallpapers/`.
+- Favorites and theme assignments are kept in `~/.config/yummyfiles/wallpaper-hub.json`. Removing an imported entry only removes its library record; it leaves the file and any saved theme assignment alone.
+
+The repo has no verified wallpaper license catalog. Existing generated theme images are therefore shown as **Unknown**, not assumed to be redistributable. Unknown and personal-only images are never automatically downloaded. Source and license details added in the hub are supplied by me; the app doesn't verify license claims. Attribution by itself is not treated as permission to redistribute. Don't add a license or redistribution claim unless the original source confirms it.
 
 ## // UNINSTALL
 
 Run `uninstall-yummyrice` in a terminal and confirm. It detaches the active theme links, restores originals that were stashed behind those links, and removes the YummyRice launcher commands.
 
-It intentionally leaves the theme files, wallpapers, installed packages, source repo, and backups alone—I don't want an uninstall to delete personal stuff. Some app-specific settings may remain; review `~/.local/state/yummyrice/backups/` before manually restoring or removing anything.
+It intentionally leaves the theme files, wallpapers, Wallpaper Hub library and assignments, installed packages, source repo, and backups alone—I don't want an uninstall to delete personal stuff. Some app-specific settings may remain; review `~/.local/state/yummyrice/backups/` before manually restoring or removing anything.
 
 ## // IF SOMETHING'S OFF
 

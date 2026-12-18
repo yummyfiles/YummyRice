@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 import json, os, sys, pathlib
 
-RICE_ROOT = pathlib.Path.home()/'.config/rices'
-THEME_ROOT = pathlib.Path.home()/'.config/yummyfiles/themes'
-EXPERIENCE_FILE = pathlib.Path.home()/'.config/yummyfiles/theme-experiences.json'
+CONFIG_ROOT = pathlib.Path(os.environ.get('XDG_CONFIG_HOME', pathlib.Path.home()/'.config'))
+RICE_ROOT = CONFIG_ROOT/'rices'
+THEME_ROOT = CONFIG_ROOT/'yummyfiles/themes'
+EXPERIENCE_FILE = CONFIG_ROOT/'yummyfiles/theme-experiences.json'
+WALLPAPER_STATE = CONFIG_ROOT/'yummyfiles/wallpaper-hub.json'
 
 def hex_to_rgb(h):
     h=h.lstrip('#')
@@ -37,6 +39,28 @@ def write(path, text):
         path.write_text(text)
         return True
     return False
+
+def wallpaper_for_theme(theme, default_path):
+    try:
+        state = json.loads(WALLPAPER_STATE.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        return pathlib.Path(default_path)
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise SystemExit(f'cannot read wallpaper assignments: {error}') from error
+    if not isinstance(state, dict):
+        raise SystemExit('wallpaper assignment state must be a JSON object')
+    assignments = state.get('assignments', {})
+    if not isinstance(assignments, dict):
+        raise SystemExit('wallpaper assignments must be a JSON object')
+    assigned = assignments.get(theme)
+    if not assigned:
+        return pathlib.Path(default_path)
+    if not isinstance(assigned, str) or any(ord(char) < 32 for char in assigned):
+        raise SystemExit(f'{theme}: invalid wallpaper assignment')
+    path = pathlib.Path(assigned).expanduser()
+    if not path.is_file():
+        raise SystemExit(f'{theme}: assigned wallpaper is missing: {path}')
+    return path.resolve()
 
 def gen_gtk(theme, d):
     pal=d['palette']; g=d.get('gtk',{})
@@ -571,8 +595,14 @@ def gen_hyprlock(theme,d):
     wp = d.get('wallpaper','') or d.get('meta',{}).get('wallpaper','')
     if wp and not (wp.startswith('~') or pathlib.Path(wp).is_absolute()):
         wp = str(RICE_ROOT/theme/wp)
-    wp_path = wp.replace('~', str(pathlib.Path.home())) if wp else ''
-    wp_cfg = wp_path.replace(str(pathlib.Path.home()), '~') if wp_path else ''
+    default_wallpaper = pathlib.Path(wp.replace('~', str(pathlib.Path.home()))) if wp else RICE_ROOT/theme/'wallpaper/wallpaper.png'
+    wp_path = str(wallpaper_for_theme(theme, default_wallpaper))
+    wp_cfg = wp_path
+    if wp_path:
+        try:
+            wp_cfg = '~/' + str(pathlib.Path(wp_path).resolve().relative_to(pathlib.Path.home().resolve()))
+        except ValueError:
+            wp_cfg = str(pathlib.Path(wp_path).resolve())
     # use wallpaper if present, else solid color
     bg_block = f"""background {{
     monitor =
@@ -635,7 +665,7 @@ input-field {{
     write(RICE_ROOT/theme/'hyprlock/hyprlock.conf', txt)
 
 def gen_hyprpaper(theme,d):
-    wallpaper = RICE_ROOT/theme/'wallpaper/wallpaper.png'
+    wallpaper = wallpaper_for_theme(theme, RICE_ROOT/theme/'wallpaper/wallpaper.png')
     if not wallpaper.is_file():
         raise SystemExit(f'{theme}: generated wallpaper is missing: {wallpaper}')
     txt=f"""# generated from YummyRice theme: {theme}

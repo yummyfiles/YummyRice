@@ -13,13 +13,14 @@ from datetime import datetime
 
 
 HOME = pathlib.Path.home()
-DEFAULT_RICE_ROOT = HOME / ".config/rices"
-DEFAULT_EXPERIENCE_FILE = HOME / ".config/yummyfiles/theme-experiences.json"
+CONFIG_HOME = pathlib.Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
+DEFAULT_RICE_ROOT = CONFIG_HOME / "rices"
+DEFAULT_EXPERIENCE_FILE = CONFIG_HOME / "yummyfiles/theme-experiences.json"
 ALLOWED_EFFECTS = {"fade", "popin", "slide"}
 
 
 def script_binding(key, command):
-    executable = shlex.quote(str(HOME / ".config/scripts" / command))
+    executable = shlex.quote(str(CONFIG_HOME / "scripts" / command))
     return f'hl.bind(mainMod .. "{key}", hl.dsp.exec_cmd({json.dumps(executable)}))'
 
 
@@ -154,6 +155,7 @@ def replace_animation_block(text, theme, settings):
     ):
         updated = replace_script_binding(updated, theme, key, command)
     updated = replace_script_binding(updated, theme, " + N", "notification-center", allow_missing=True)
+    updated = replace_script_binding(updated, theme, " + W", "wallpaper-hub", allow_missing=True)
     updated = replace_browser_binding(updated, theme)
     return updated
 
@@ -168,7 +170,7 @@ def prepare_file(path, content):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Apply theme-specific Hyprland motion and the notification-center shortcut.")
+    parser = argparse.ArgumentParser(description="Apply theme-specific motion and desktop utility shortcuts.")
     parser.add_argument("--rice-root", type=pathlib.Path, default=DEFAULT_RICE_ROOT)
     parser.add_argument("--experience-file", type=pathlib.Path, default=DEFAULT_EXPERIENCE_FILE)
     parser.add_argument("--backup-dir", type=pathlib.Path)

@@ -77,6 +77,7 @@ class ThemeExperienceTests(unittest.TestCase):
         updated = self.profile.read_text(encoding="utf-8")
         self.assertIn('"windows, 1, 4, glass, slide"', updated)
         self.assertEqual(updated.count("notification-center"), 1)
+        self.assertEqual(updated.count("wallpaper-hub"), 1)
         self.assertIn(str(self.root / ".config/scripts/theme-select"), updated)
         self.assertIn(str(self.root / ".config/scripts/rofi-rices"), updated)
         self.assertIn('exec_cmd("xdg-open about:blank")', updated)

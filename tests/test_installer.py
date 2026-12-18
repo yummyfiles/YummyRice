@@ -2,6 +2,7 @@ import io
 import json
 import os
 import pathlib
+import pty
 import subprocess
 import tarfile
 import tempfile
@@ -10,6 +11,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INSTALLER = ROOT / "install-yummyrice"
+UNINSTALLER = ROOT / "bin/uninstall-yummyrice"
 
 
 class InstallerTests(unittest.TestCase):
@@ -35,12 +37,26 @@ class InstallerTests(unittest.TestCase):
             wallpaper.parent.mkdir(parents=True)
             profile.write_text("-- keep this user configuration\n", encoding="utf-8")
             wallpaper.write_bytes(b"user wallpaper")
+            assigned_wallpaper = home / "Pictures/custom wallpaper.png"
+            assigned_wallpaper.parent.mkdir(parents=True)
+            assigned_wallpaper.write_bytes(
+                (ROOT / "themes/rices/blackglass/wallpaper/wallpaper.png").read_bytes()
+            )
+            hub_state_path = home / ".config/yummyfiles/wallpaper-hub.json"
+            hub_state_path.parent.mkdir(parents=True)
+            hub_state = {
+                "version": 1,
+                "assignments": {"blackglass": str(assigned_wallpaper)},
+                "favorites": ["local-test"],
+                "entries": [],
+            }
+            hub_state_path.write_text(json.dumps(hub_state), encoding="utf-8")
 
             aborted = self.run_installer(home, "--conflicts", "abort")
             self.assertNotEqual(aborted.returncode, 0)
             self.assertIn("no files were changed", aborted.stderr)
             self.assertEqual(profile.read_text(encoding="utf-8"), "-- keep this user configuration\n")
-            self.assertFalse((home / ".config/yummyfiles").exists())
+            self.assertEqual(json.loads(hub_state_path.read_text(encoding="utf-8")), hub_state)
 
             installed = self.run_installer(home, "--yes", "--conflicts", "backup")
             self.assertEqual(installed.returncode, 0, installed.stdout + installed.stderr)
@@ -75,6 +91,7 @@ class InstallerTests(unittest.TestCase):
                 self.assertIn("for i = 1, 5 do", profile_content, theme)
                 self.assertNotIn('workspace = "e+1"', profile_content, theme)
                 self.assertNotIn('workspace = "e-1"', profile_content, theme)
+                self.assertIn("wallpaper-hub", profile_content, theme)
 
             for theme in ("blackglass", "catppuccin"):
                 root = home / ".config/rices" / theme / "waybar"
@@ -95,15 +112,20 @@ class InstallerTests(unittest.TestCase):
                 self.assertIn("border-radius: 999px", css, theme)
                 self.assertRegex(css, r"margin:\s*4px 3px;", theme)
             self.assertTrue((home / ".config/scripts/notification-center").is_file())
-            for command in ("install-yummyrice", "uninstall-yummyrice", "dotfiles-setup"):
+            for command in (
+                "install-yummyrice", "uninstall-yummyrice",
+                "dotfiles-setup", "wallpaper-hub",
+            ):
                 launcher = home / ".local/bin" / command
                 self.assertTrue(launcher.is_file(), command)
                 self.assertTrue(launcher.stat().st_mode & 0o111, command)
-            self.assertNotEqual(
-                profile.read_text(encoding="utf-8"),
-                "-- keep this user configuration\n",
+            self.assertEqual(json.loads(hub_state_path.read_text(encoding="utf-8")), hub_state)
+            self.assertIn(
+                str(assigned_wallpaper),
+                (home / ".config/rices/blackglass/hypr/hyprpaper.conf").read_text(
+                    encoding="utf-8"
+                ),
             )
-
             backup_roots = list(
                 (home / ".local/state/yummyrice/backups").glob("install-*")
             )
@@ -114,11 +136,69 @@ class InstallerTests(unittest.TestCase):
                 ),
                 "-- keep this user configuration\n",
             )
+            repeated = self.run_installer(home, "--yes", "--conflicts", "backup")
+            self.assertEqual(repeated.returncode, 0, repeated.stdout + repeated.stderr)
+            self.assertEqual(json.loads(hub_state_path.read_text(encoding="utf-8")), hub_state)
+            self.assertIn(
+                "~/Pictures/custom wallpaper.png",
+                (home / ".config/rices/blackglass/hyprlock/hyprlock.conf").read_text(
+                    encoding="utf-8"
+                ),
+            )
+            self.assertNotEqual(
+                profile.read_text(encoding="utf-8"),
+                "-- keep this user configuration\n",
+            )
+            self.assertGreaterEqual(
+                len(list((home / ".local/state/yummyrice/backups").glob("install-*"))),
+                2,
+            )
 
     def test_target_home_cannot_point_at_the_real_home(self):
         result = self.run_installer(pathlib.Path.home(), "--dry-run")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("--target-home must differ", result.stderr)
+
+    def test_uninstaller_leaves_wallpaper_library_and_assignments_untouched(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = pathlib.Path(temporary) / "home"
+            library_image = home / ".local/share/yummyrice/wallpapers/personal.png"
+            library_image.parent.mkdir(parents=True)
+            library_image.write_bytes(b"personal wallpaper bytes")
+            assignments = home / ".config/yummyfiles/wallpaper-hub.json"
+            assignments.parent.mkdir(parents=True)
+            assignments.write_text(
+                '{"version":1,"assignments":{"blackglass":"/home/user/personal.png"},'
+                '"favorites":["local-1"],"entries":[]}\n',
+                encoding="utf-8",
+            )
+            master, slave = pty.openpty()
+            environment = os.environ.copy()
+            environment.update({
+                "HOME": str(home),
+                "YUMMYRICE_TARGET_HOME": str(home),
+                "XDG_DATA_HOME": str(home / ".local/share"),
+            })
+            process = subprocess.Popen(
+                [str(UNINSTALLER)],
+                stdin=slave,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                env=environment,
+            )
+            os.close(slave)
+            try:
+                os.write(master, b"yes\n")
+                stdout, stderr = process.communicate(timeout=15)
+            finally:
+                os.close(master)
+            self.assertEqual(process.returncode, 0, stdout + stderr)
+            self.assertEqual(library_image.read_bytes(), b"personal wallpaper bytes")
+            self.assertEqual(assignments.read_text(encoding="utf-8"), (
+                '{"version":1,"assignments":{"blackglass":"/home/user/personal.png"},'
+                '"favorites":["local-1"],"entries":[]}\n'
+            ))
 
     def test_bootstrap_dry_run_cleans_temporary_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
