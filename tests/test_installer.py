@@ -1,6 +1,9 @@
+import io
 import json
+import os
 import pathlib
 import subprocess
+import tarfile
 import tempfile
 import unittest
 
@@ -116,6 +119,79 @@ class InstallerTests(unittest.TestCase):
         result = self.run_installer(pathlib.Path.home(), "--dry-run")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("--target-home must differ", result.stderr)
+
+    def test_bootstrap_dry_run_cleans_temporary_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            bootstrap = root / "standalone" / "install-yummyrice"
+            bootstrap.parent.mkdir()
+            bootstrap.write_bytes(INSTALLER.read_bytes())
+            bootstrap.chmod(0o755)
+
+            archive = root / "fixture.tar.gz"
+            fixture_installer = (
+                b"#!/usr/bin/env bash\n"
+                b"[[ \"$1\" == --dry-run ]]\n"
+                b"[[ \"${YUMMYRICE_TEST_FAIL:-}\" != 1 ]] || exit 23\n"
+                b"printf 'bootstrap dry-run reached\\n'\n"
+            )
+            with tarfile.open(archive, "w:gz") as bundle:
+                bootstrap_entry = tarfile.TarInfo("YummyRice/install-yummyrice")
+                bootstrap_entry.mode = 0o755
+                bootstrap_entry.size = INSTALLER.stat().st_size
+                with INSTALLER.open("rb") as source:
+                    bundle.addfile(bootstrap_entry, source)
+                entry = tarfile.TarInfo("YummyRice/bin/yummyrice-install")
+                entry.mode = 0o755
+                entry.size = len(fixture_installer)
+                bundle.addfile(entry, io.BytesIO(fixture_installer))
+
+            fake_bin = root / "bin"
+            fake_bin.mkdir()
+            fake_curl = fake_bin / "curl"
+            fake_curl.write_text(
+                "#!/usr/bin/env bash\n"
+                "while (($#)); do\n"
+                "  if [[ \"$1\" == -o ]]; then shift; output=\"$1\"; fi\n"
+                "  shift\n"
+                "done\n"
+                "cp -- \"$YUMMYRICE_TEST_ARCHIVE\" \"$output\"\n",
+                encoding="utf-8",
+            )
+            fake_curl.chmod(0o755)
+            temporary_downloads = root / "tmp"
+            temporary_downloads.mkdir()
+
+            environment = os.environ.copy()
+            environment.update({
+                "PATH": f"{fake_bin}:{environment['PATH']}",
+                "TMPDIR": str(temporary_downloads),
+                "YUMMYRICE_TEST_ARCHIVE": str(archive),
+                "HOME": str(root / "home"),
+                "XDG_DATA_HOME": str(root / "data"),
+            })
+            result = subprocess.run(
+                [str(bootstrap), "--dry-run"],
+                capture_output=True,
+                text=True,
+                env=environment,
+            )
+
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("bootstrap dry-run reached", result.stdout)
+            self.assertNotIn("unbound variable", result.stderr)
+            self.assertEqual(list(temporary_downloads.iterdir()), [])
+
+            environment["YUMMYRICE_TEST_FAIL"] = "1"
+            failed = subprocess.run(
+                [str(bootstrap), "--dry-run"],
+                capture_output=True,
+                text=True,
+                env=environment,
+            )
+            self.assertEqual(failed.returncode, 23)
+            self.assertNotIn("unbound variable", failed.stderr)
+            self.assertEqual(list(temporary_downloads.iterdir()), [])
 
 
 if __name__ == "__main__":

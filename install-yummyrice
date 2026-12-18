@@ -18,10 +18,10 @@ Run install-yummyrice --help for all installer options.
 EOF
 }
 
-fetch_and_run() {
-	local temp_root archive_url source_root
+fetch_and_run() (
 	temp_root="$(mktemp -d "${TMPDIR:-/tmp}/yummyrice-bootstrap.XXXXXX")"
 	trap 'rm -rf -- "$temp_root"' EXIT
+	local archive_url source_root
 	archive_url="$REPOSITORY/archive/refs/heads/$BRANCH.tar.gz"
 	if command -v curl >/dev/null 2>&1; then
 		curl --fail --location --retry 3 --silent --show-error "$archive_url" -o "$temp_root/repository.tar.gz"
@@ -39,7 +39,7 @@ fetch_and_run() {
 		return 1
 	}
 	bash "$source_root/install-yummyrice" "$@"
-}
+)
 
 if [[ "${1:-}" == "--update" ]]; then
 	shift
