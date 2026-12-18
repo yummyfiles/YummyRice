@@ -19,7 +19,7 @@
   },
   "strict_palette": true,
   "gtk": {
-    "theme_name": "Adwaita-dark",
+    "theme_name": "adw-gtk3-dark",
     "icon_theme": "Adwaita",
     "prefer_dark": true,
     "cursor_theme": "default",

@@ -264,8 +264,10 @@ class WallpaperHubTests(unittest.TestCase):
             waybar = json.loads((rice / "waybar/config.jsonc").read_text(encoding="utf-8"))
             waybar_style = (rice / "waybar/style.css").read_text(encoding="utf-8")
             notification_center = (rice / "rofi/notification-center.rasi").read_text(encoding="utf-8")
+            gtk_settings = (rice / "gtk/settings.ini").read_text(encoding="utf-8")
             self.assertIn(str(assigned), hyprpaper)
             self.assertIn(str(assigned), hyprlock)
+            self.assertIn("gtk-theme-name=adw-gtk3-dark", gtk_settings)
             self.assertIn("custom/notifications", waybar["modules-right"])
             self.assertEqual(
                 waybar["custom/notifications"]["on-click"],

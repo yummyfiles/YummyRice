@@ -70,7 +70,7 @@ def gen_gtk(theme, d):
     action_fg=pal['text'] if strict else pal['bg']
     action_border=pal['border'] if strict else pal['accent']
     focus_border=pal['border'] if strict else pal['accent']
-    name=g.get('theme_name','Adwaita-dark')
+    name=g.get('theme_name','adw-gtk3-dark')
     icon=g.get('icon_theme','Adwaita')
     prefer='1' if g.get('prefer_dark',True) else '0'
     cursor=g.get('cursor_theme','default')

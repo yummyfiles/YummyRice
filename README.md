@@ -47,7 +47,7 @@ Some apps only reload their settings when they restart. I leave those alone inst
 
 ## // INSTALL
 
-Right now, YummyRice supports Arch Linux and compatible pacman-based systems with Hyprland **0.56 or newer**. The installer pulls in the required packages, including GTK 3 and Python GObject for Wallpaper Hub, all 17 themes, their configs and assets, and the theme tools.
+Right now, YummyRice supports Arch Linux and compatible pacman-based systems with Hyprland **0.56 or newer**. The installer pulls in the required packages, including `adw-gtk-theme` for dark GTK apps, GTK 3 and Python GObject for Wallpaper Hub, all 17 themes, their configs and assets, and the theme tools.
 
 No need to clone the repo first:
 

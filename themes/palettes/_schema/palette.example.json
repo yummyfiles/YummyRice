@@ -16,6 +16,6 @@
     "warning": "#ffaa00",
     "success": "#55ff88"
   },
-  "gtk": { "theme_name": "Adwaita-dark", "icon_theme": "Adwaita", "prefer_dark": true },
+  "gtk": { "theme_name": "adw-gtk3-dark", "icon_theme": "Adwaita", "prefer_dark": true },
   "meta": { "vscode_theme": "Default Dark Modern" }
 }
