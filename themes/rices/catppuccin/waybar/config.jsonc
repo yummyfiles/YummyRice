@@ -2,11 +2,11 @@
   "layer": "top",
   "position": "top",
   "width": 1140,
-  "height": 42,
+  "height": 44,
   "margin-top": 10,
   "margin-left": 0,
   "margin-right": 0,
-  "spacing": 8,
+  "spacing": 10,
   "modules-left": [
     "custom/brand",
     "hyprland/workspaces"

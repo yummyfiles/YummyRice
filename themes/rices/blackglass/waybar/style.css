@@ -1,4 +1,4 @@
-/* Black Glass: one quiet, floating glass pill. */
+/* Black Glass: separate, quiet glass pills. */
 * {
   font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
   font-size: 12px;
@@ -9,16 +9,27 @@
   text-shadow: none;
 }
 window#waybar {
-  background: rgba(10,10,12,0.56);
+  background: transparent;
   color: #ececef;
-  border: 1px solid rgba(255,255,255,0.14);
+}
+#custom-brand, #clock, #pulseaudio, #network, #custom-power {
+  background: rgba(14,14,16,0.76);
+  border: 1px solid rgba(255,255,255,0.12);
   border-radius: 999px;
+  margin: 4px 3px;
+  min-height: 30px;
 }
 #custom-brand { color: #ffffff; padding: 0 16px; font-weight: 700; letter-spacing: 0.5px; }
-#workspaces { padding: 0 6px; }
+#workspaces {
+  background: rgba(14,14,16,0.76);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 999px;
+  margin: 4px 3px;
+  padding: 0 6px;
+}
 #workspaces button {
   padding: 0 9px;
-  margin: 6px 2px;
+  margin: 5px 2px;
   color: rgba(255,255,255,0.42);
   background: transparent;
   border-radius: 999px;
@@ -32,10 +43,10 @@ window#waybar {
 #custom-power {
   color: rgba(255,255,255,0.9);
   padding: 0 16px;
-  margin: 5px 6px 5px 2px;
   font-size: 14px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.07);
   transition: background-color 140ms ease, color 140ms ease;
 }
-#custom-power:hover { background: rgba(255,255,255,0.16); color: #ffffff; }
+#custom-brand:hover, #clock:hover, #pulseaudio:hover, #network:hover, #custom-power:hover {
+  background: rgba(255,255,255,0.10);
+  color: #ffffff;
+}

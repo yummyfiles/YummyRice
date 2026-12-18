@@ -1,3 +1,4 @@
+import json
 import pathlib
 import subprocess
 import tempfile
@@ -61,6 +62,25 @@ class InstallerTests(unittest.TestCase):
                 profile_content = (root / "hypr/hyprland.lua").read_text(encoding="utf-8")
                 self.assertIn('exec_cmd("xdg-open about:blank")', profile_content, theme)
                 self.assertNotIn("flatpak run app.zen_browser.zen", profile_content, theme)
+
+            for theme in ("blackglass", "catppuccin"):
+                root = home / ".config/rices" / theme / "waybar"
+                config = json.loads((root / "config.jsonc").read_text(encoding="utf-8"))
+                css = (root / "style.css").read_text(encoding="utf-8")
+                source_css = (
+                    ROOT / "themes/rices" / theme / "waybar/style.css"
+                ).read_text(encoding="utf-8")
+                self.assertGreaterEqual(config["spacing"], 8, theme)
+                self.assertEqual(css, source_css, theme)
+                self.assertRegex(
+                    css,
+                    r"window#waybar\s*\{\s*background:\s*transparent;",
+                    theme,
+                )
+                self.assertIn("#custom-brand", css, theme)
+                self.assertIn("#workspaces", css, theme)
+                self.assertIn("border-radius: 999px", css, theme)
+                self.assertRegex(css, r"margin:\s*4px 3px;", theme)
             self.assertTrue((home / ".config/scripts/notification-center").is_file())
             for command in ("install-yummyrice", "uninstall-yummyrice", "dotfiles-setup"):
                 launcher = home / ".local/bin" / command

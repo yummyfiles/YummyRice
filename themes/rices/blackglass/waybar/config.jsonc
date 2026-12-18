@@ -6,7 +6,7 @@
   "margin-top": 8,
   "margin-left": 0,
   "margin-right": 0,
-  "spacing": 6,
+  "spacing": 8,
   "modules-left": [
     "custom/brand",
     "hyprland/workspaces"

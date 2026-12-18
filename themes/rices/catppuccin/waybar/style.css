@@ -1,4 +1,4 @@
-/* Catppuccin Mocha: a playful row of floating soft-color pills. */
+/* Catppuccin Mocha: separate floating pills with soft color. */
 * {
   font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
   font-size: 12px;
@@ -9,15 +9,18 @@
   text-shadow: none;
 }
 window#waybar { background: transparent; color: #cdd6f4; }
+#custom-brand, #workspaces, #window, #pulseaudio, #network, #clock, #custom-power {
+  background: #181825;
+  border: 1px solid #45475a;
+  border-radius: 999px;
+  margin: 4px 3px;
+}
 #custom-brand {
   color: #cba6f7;
-  background: #181825;
   padding: 0 16px;
-  margin: 4px 2px;
-  border-radius: 999px;
   font-weight: 700;
 }
-#workspaces { background: #181825; margin: 4px 2px; padding: 0 6px; border-radius: 999px; }
+#workspaces { padding: 0 6px; }
 #workspaces button {
   padding: 0 9px;
   margin: 5px 2px;
@@ -30,16 +33,10 @@ window#waybar { background: transparent; color: #cdd6f4; }
 #workspaces button:hover { color: #cdd6f4; background: #313244; }
 #window {
   color: #a6adc8;
-  background: #181825;
   padding: 0 18px;
-  margin: 4px 2px;
-  border-radius: 999px;
 }
 #pulseaudio, #network, #clock, #custom-power {
   padding: 0 14px;
-  margin: 4px 2px;
-  border-radius: 999px;
-  background: #181825;
   transition: background-color 160ms ease, color 160ms ease;
 }
 #pulseaudio { color: #89b4fa; }
